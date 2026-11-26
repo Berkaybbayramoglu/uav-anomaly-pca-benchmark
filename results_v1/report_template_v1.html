@@ -1,0 +1,319 @@
+<title>İHA Anomali Tespiti Karşılaştırması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f3; --panel:#ffffff; --ink:#15201c; --ink2:#46544e; --muted:#76827c; --rule:#dde2dd;
+  --accent:#1d5c86; --accent-soft:#e3edf4; --amber:#a96300; --amber-soft:#f8ecd9; --good:#2f7a4a;
+  --s1:#2a78d6; --s2:#eb6834; --grid:#e6eae6;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#111513; --panel:#181d1a; --ink:#edf1ee; --ink2:#b7c2bc; --muted:#8a958f; --rule:#2b332f;
+    --accent:#72b2df; --accent-soft:#1b2a35; --amber:#e2a54a; --amber-soft:#2e2414; --good:#6cc08a;
+    --s1:#3987e5; --s2:#d95926; --grid:#252c28;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111513; --panel:#181d1a; --ink:#edf1ee; --ink2:#b7c2bc; --muted:#8a958f; --rule:#2b332f;
+  --accent:#72b2df; --accent-soft:#1b2a35; --amber:#e2a54a; --amber-soft:#2e2414; --good:#6cc08a;
+  --s1:#3987e5; --s2:#d95926; --grid:#252c28;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-inline:16px;padding-block:0 64px}
+.wrap{max-width:980px;margin:0 auto}
+header.top{padding-block:40px 24px;border-bottom:1px solid var(--rule);display:grid;gap:10px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(32px,5vw,48px)/1.02 var(--display);letter-spacing:.005em;margin:0;text-wrap:balance}
+h2{font:600 28px/1.1 var(--display);margin:0 0 12px;text-wrap:balance}
+h3{font:600 19px/1.2 var(--display);margin:22px 0 8px;letter-spacing:.01em}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--ink2);max-width:72ch}
+section{padding-block:34px 8px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+.muted{color:var(--muted)}
+.code{font-family:var(--mono);font-size:12.5px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:18px}
+.verdict div{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.verdict b{display:block;font:600 13px/1.3 var(--mono);color:var(--accent);margin-bottom:4px;letter-spacing:.02em}
+.verdict p{margin:0;font-size:14.5px}
+ul,ol{margin:0 0 12px;padding-left:20px;max-width:72ch}
+li{margin-bottom:5px}
+.funnel{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:14px 0 6px}
+.funnel div{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:8px 12px;min-width:118px;flex:1}
+.funnel b{display:block;font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.funnel span{font-size:12.5px;color:var(--ink2)}
+.tbl{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:top}
+thead th{font:500 11.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);position:sticky;top:0}
+tbody th{font-weight:600}
+tr:last-child td,tr:last-child th{border-bottom:0}
+tr.best th,tr.best td{background:var(--accent-soft)}
+td.warn{color:var(--amber);font-weight:600}
+.note{font-size:13px;color:var(--muted);max-width:80ch}
+.callout{background:var(--amber-soft);border-left:3px solid var(--amber);padding:12px 14px;border-radius:0 6px 6px 0;margin:14px 0;max-width:80ch}
+.callout p{margin:0}
+.chart{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 14px 8px;margin:12px 0;position:relative}
+.chart h4{font:600 15px/1.2 var(--body);margin:0 0 2px}
+.chart .sub{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:4px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--mono);padding:6px 8px;border-radius:4px;white-space:nowrap;z-index:5}
+.arch{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto}
+.layers{display:grid;gap:8px;margin:12px 0}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.layer .k{font:600 13px/1.3 var(--mono);color:var(--accent)}
+.layer p{margin:0;font-size:14px}
+@media (max-width:560px){.layer{grid-template-columns:1fr;gap:4px}}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">ALFA veri seti · 47 otonom uçuş · 5 katlı uçuş bazlı çapraz doğrulama · Kasım 2026</div>
+  <h1>İHA uçuş verisinde anomali tespiti, kök neden ve erken uyarı</h1>
+  <p class="lede">Literatürdeki PCA türevleri (PCA, Sparse PCA, Kernel PCA, NLPCA, S-NLPCA, PCA-AAE) ve derin zaman serisi dedektörleri (LSTM-AE, GRU, USAD, TranAD, MTAD-GAT, GDN, VQRAE) aynı veri, aynı bölme ve aynı metriklerle karşılaştırıldı. Derin modellerin beşi yazarların resmî GitHub kodlarından çalıştırıldı.</p>
+  <div class="verdict">
+    <div><b>Denetimsiz en iyi: PCA-SPE / Sparse PCA</b><p>AUROC 0.80. Denenen 18 derin model yapılandırmasının hiçbiri bu taban çizgisini geçemedi. Sparse PCA aynı tespit gücünde kök nedeni daha iyi ayırıyor (arıza tipi doğruluğu %92).</p></div>
+    <div><b>Öznitelik seçimi, model seçiminden önemli</b><p>Bağlam sinyallerini (konum, yön, basınç, pilot kumandası) atmak PCA-SPE'yi 0.69'dan 0.80'e çıkardı. Motor arızası tespiti 0/23'ten 15/23'e yükseldi.</p></div>
+    <div><b>Erken uyarı için denetimli katman şart</b><p>Etiketli arızalarla eğitilen XGBoost, 26 hata durumunun 24'ünde önceden uyarı verdi (medyan 5.7 s önce). Görmediği arıza tipinde ise çöküyor.</p></div>
+  </div>
+</header>
+
+<section>
+  <h2>Veri seti seçimi</h2>
+  <p><strong>ALFA (AIR Lab Failure and Anomaly)</strong>, CMU, Keipour ve ark., IJRR 2021, CC0 lisanslı. Carbon-Z sabit kanatlı İHA ile 47 otonom uçuş içeriyor: 10 normal uçuş ve 37 arızalı uçuş (23 motor, 7 aileron, 4 rudder, 2 elevatör, 1 karma). Her uçuşta arıza anı etiketli; bu sayede "arızadan kaç saniye sonra yakaladık" ve "hata durumundan kaç saniye önce uyardık" doğrudan ölçülebiliyor.</p>
+  <p>ALFA'yı seçmemin nedenleri: arızalar gerçek uçuşta oluşturulmuş (simülasyon değil), veri 36 ROS topic'inden geliyor ve çoğu sütun birbirinden türetilmiş. Bu da sizin "200+ parametre, çoğu türetilmiş" senaryonuza çok yakın. Alternatifler: <span class="code">NASA DASHlink</span> (ticari uçak, 186 parametre, etiketsiz), <span class="code">RflyMAD</span> (multikopter, 114 GB, çoğu simülasyon), <span class="code">NASA SMAP/MSL</span> (uzay aracı, etiket kalitesi tartışmalı).</p>
+</section>
+
+<section>
+  <h2>Veri keşfi ve indirgeme</h2>
+  <p>36 topic 10 Hz ortak zaman ızgarasına hizalandı. Ham sütunların büyük çoğunluğu bilgi taşımıyor ya da başka sütunların kopyası:</p>
+  <div class="funnel">
+    <div><b>392</b><span>ham sayısal sütun</span></div>
+    <div><b>131</b><span>sabit olmayan (261 sabit)</span></div>
+    <div><b>124</b><span>birebir kopyalar atıldı</span></div>
+    <div><b>77</b><span>|r| &gt; 0.99 grupları birleşince</span></div>
+    <div><b>49</b><span>fiziksel küme (46 + 3 türetilmiş)</span></div>
+    <div><b>18–19</b><span>PCA bileşeni (%95 varyans)</span></div>
+  </div>
+  <p class="note">124 sütunun tamamında %95 varyans 35 bileşenle, %99 varyans 53 bileşenle açıklanıyor.</p>
+  <h3>En önemli bulgu: bağlam sinyalleri</h3>
+  <p>124 sütunun yaklaşık yarısı arızayla ilgisi olmayan, uçuştan uçuşa değişen bağlam bilgisi taşıyor:</p>
+  <ul>
+    <li>enlem/boylam, mutlak konum ve irtifa, atmosfer basıncı, sıcaklık, batarya yüzdesi</li>
+    <li>manyetometre, yön açısı (±180°'de sarmalanıp sahte sıçrama üretiyor), quaternion'lar</li>
+    <li>dünya çerçevesindeki yatay hızlar, waypoint mesafesi</li>
+  </ul>
+  <p>Ayrıca <span class="code">rc-in</span> (güvenlik pilotunun kumandası ve mod anahtarı) arızadan sonra pilot müdahalesi yüzünden etiket sızıntısı yaratabilir. Bunları atıp üç takip hatası ekledim: komut eksi ölçüm olarak roll, pitch ve dikey hız. Kalan küme gövde çerçevesi hızları, IMU, aktüatör çıkışları, komutlar ve takip hatalarından oluşuyor.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>AUROC · tüm sütunlar</th><th>AUROC · fiziksel küme</th><th>Motor tespiti · tüm</th><th>Motor tespiti · fiziksel</th></tr></thead>
+    <tbody>{{FEAT_ROWS}}</tbody>
+  </table></div>
+  <p class="note">Motor tespiti: 47 uçuşta en fazla 2 yanlış alarmlı uçuşa izin veren eşikte, yakalanan / toplam (medyan gecikme). MTAD-GAT 124 sütunla 8 GB GPU'da bellek yetersizliğine düştü. Özellik-dikkat katmanı sütun sayısının karesiyle büyüyor, bu yüzden 200+ parametrede eleme ya da PCA zorunlu.</p>
+  <div class="callout"><p>İkinci veri temizliği bulgusu: normal uçuşlardaki en yüksek anomali skorlarının hepsi dizilerin ilk 2–3 saniyesinde veya son anında çıkıyordu. Bunlar otonom moda giriş ve çıkış geçişleri (ALFA dizileri bu anlarda kesilmiş). Her dizinin ilk 5 s'si ve normal dizilerin son 3 s'si eğitimden ve değerlendirmeden çıkarıldı. Gerçek veride uçuş fazı (kalkış, tırmanış, seyir, dönüş, iniş) bilgisi varsa bu tür geçişler faz etiketiyle modellenmeli.</p></div>
+</section>
+
+<section>
+  <h2>Deney protokolü</h2>
+  <ul>
+    <li><strong>Bölme:</strong> uçuş bazında 5 kat, arıza tipleri katlara dengeli dağıtıldı. Bir uçuş hiçbir zaman hem eğitimde hem testte yer almıyor.</li>
+    <li><strong>Eğitim:</strong> eğitim katındaki normal uçuşlar ve arızalı uçuşların arıza öncesi kısmı (t<sub>arıza</sub> − 1 s'ye kadar). Eğitim uçuşlarının %20'si doğrulama için ayrıldı (erken durdurma, skor normalizasyonu).</li>
+    <li><strong>Ortak skor:</strong> her yöntem orijinal öznitelik uzayında işaretli bir artık (residual) üretiyor. Her sinyalin hatası doğrulama medyanı ve IQR ile normalize edildi, sinyaller üzerinden ortalandı ve 1 s'lik nedensel hareketli ortalamadan geçirildi. Kök neden atfı da aynı sinyal başına hatadan çıkıyor.</li>
+    <li><strong>Metrikler:</strong> nokta bazlı AUROC/AUPRC (point-adjust kullanılmadı; Kim ve ark. AAAI 2022 bu yöntemin sonuçları şişirdiğini gösterdi). Olay bazlı metrikler sabit yanlış alarm bütçesinde hesaplandı: 47 uçuşta en fazla 2 yanlış alarmlı uçuş. Bu bütçede ilk 5 s içinde tespit oranı ve medyan gecikme raporlandı.</li>
+    <li><strong>"Hata durumu":</strong> arıza anındaki irtifaya göre ≥10 m irtifa kaybı. Bu duruma 26 uçuş giriyor (23 motor arızasının tamamı, 2 elevatör, 1 aileron). Motor arızasından sonra hata durumuna 3.3–17 s içinde giriliyor (medyan ~7 s).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Sonuçlar: denetimsiz dedektörler</h2>
+  <div class="chart" id="c-bars">
+    <h4>Nokta bazlı AUROC, fiziksel öznitelik kümesi</h4>
+    <p class="sub">0.5 şans seviyesi. Vurgulu çubuklar PCA tabanlı yöntemler. Çubukların üzerine gelince ilk 5 s içinde tespit oranı görünür.</p>
+    <svg role="img" aria-label="Yöntemlere göre AUROC çubuk grafiği"></svg>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>Tür</th><th>AUROC</th><th>AUPRC</th><th>≤5 s tespit</th><th>Medyan gecikme</th><th>Hata durumundan önce uyarı</th><th>Motor</th><th>Aileron</th><th>Rudder</th><th>Kök neden: arıza tipi doğruluğu</th><th>Kod</th></tr></thead>
+    <tbody>{{MAIN_ROWS}}</tbody>
+  </table></div>
+  <p class="note">Olay sütunları ≤2 yanlış alarmlı uçuş bütçesinde hesaplandı. Arıza tipi doğruluğu: arızadan sonraki 5 s'deki sinyal başına hata vektöründen birini-dışarıda-bırak en yakın merkez sınıflaması (4 sınıf, şans ≈ %25–60 arası, sınıflar dengesiz). Uzun gecikmeler (60 s üstü) arızanın ancak çok sonra fark edildiği aileron uçuşlarından geliyor.</p>
+
+  <h3>PCA, derin modellerin girdisi olarak işe yarıyor mu?</h3>
+  <div class="chart" id="c-dumb">
+    <h4>Ham 49 sinyal yerine PCA'nın 18–19 bileşeniyle beslenen zamansal modeller</h4>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Ham sinyaller</span><span><i style="background:var(--s2)"></i>PCA girdisi</span></div>
+    <svg role="img" aria-label="Ham ve PCA girdili AUROC karşılaştırması"></svg>
+  </div>
+  <p>PCA girdisi TranAD, GDN, VQRAE ve USAD'ı iyileştirdi, LSTM-AE ve MTAD-GAT'ı biraz kötüleştirdi. Çoğu modelde eğitim de 1.5–2 kat hızlandı. Hiçbir kombinasyon tek başına PCA-SPE'yi geçemedi. Literatür taramasında öne çıkan yeni yapılar da bu veride beklentiyi karşılamadı:</p>
+  <ul>
+    <li><strong>S-NLPCA</strong> (seyrek nonlineer PCA): arızaları daha erken yakalıyor (val eşiğinde medyan 2.4 s) ama yanlış alarm daha fazla. "S-NLPCA" adıyla bir anomali makalesi bulamadım; bulduğum s-nlPCA'daki "s" simetri anlamına geliyor. Bu yüzden Kramer NLPCA'ya L1 seyreklik ekleyerek kendim uyguladım.</li>
+    <li><strong>PCA-AAE</strong>: makalenin (Electronics 2025) kodu yok. Makaledeki tarife göre uyguladığım sürüm (PCA skorları üzerinde adversarial AE) düz PCA'dan kötü çıktı.</li>
+    <li><strong>VQRAE</strong>: resmî kod çalıştı (QRNN CUDA çekirdeği yerine reponun kendi saf PyTorch yolu kullanıldı). Motor arızalarını hızlı yakalasa da (3.6 s) genel AUROC düşük.</li>
+  </ul>
+  <p class="note">Bu tablo, Sarfraz ve ark. (ICML 2024, "Quo Vadis, Unsupervised Time Series Anomaly Detection?") ile TSB-AD karşılaştırmasının bulgusuyla uyumlu: doğru değerlendirildiğinde PCA gibi basit taban çizgileri yeni derin modellerle başa baş ya da onlardan iyi.</p>
+</section>
+
+<section>
+  <h2>Kök neden analizi</h2>
+  <p>Her yöntem sinyal başına hata ürettiği için kök neden, arızadan sonraki ilk 5 s'de en çok sapan sinyaller olarak okunuyor. Aşağıda her arıza tipinde en sık ilk-4'e giren sinyaller var (parantez içinde kaç uçuşta girdiği):</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Arıza</th><th>Sparse PCA (artık)</th><th>IO-ARX (komut → tepki artığı)</th><th>Denetimli XGBoost (TreeSHAP)</th></tr></thead>
+    <tbody>{{RCA_ROWS}}</tbody>
+  </table></div>
+  <p>Motor arızasında üç yöntem de fiziksel olarak doğru zinciri buluyor: motor duruyor, hava hızı düşüyor, otopilot gazı artırıyor. Komut ile ölçülen hız arasındaki tutarsızlık kök neden olarak öne çıkıyor. Kontrol yüzeyi arızalarında atıf aktüatör kanallarına ve ilgili eksenin açısal hızına gidiyor. Ancak örnek sayısı az (2–7 uçuş), bu yüzden bu satırlar kesin sonuç değil, yön göstergesi.</p>
+  <p>Fizik yapılı girdi-çıktı modelleri (IO-ARX, IO-GRU) kök neden isabetinde en iyisi oldu: ilk 5 sinyalden en az biri fiziksel olarak beklenen eksende, oran %89. Tespit gücünde ise PCA'nın gerisinde kaldılar.</p>
+</section>
+
+<section>
+  <h2>Erken uyarı: "10 s sonra hata durumuna geçecek"</h2>
+  <div class="callout"><p><strong>Arıza başlamadan önceki 10 s içinde öncül sinyal yok.</strong> Tüm yöntemlerde [t<sub>arıza</sub>−10 s, t<sub>arıza</sub>) aralığının skorları önceki normal uçuştan ayrılamıyor (öncül AUROC 0.41–0.52, yani şans seviyesi). ALFA'daki arızalar ani olarak enjekte edildiği için bu beklenen bir sonuç. Gerçekçi erken uyarı tanımı şu: <em>arızayı hemen yakala, uçak hata durumuna girmeden önce uyar.</em> Sizin verinizde bozulma kademeliyse (titreşim artışı, sıcaklık kayması, batarya yaşlanması) gerçek öncül tespiti mümkün olabilir. Bunu ilk iş olarak kendi verinizde bu öncül AUROC testiyle sınayın.</p></div>
+  <h3>Denetimli erken uyarı katmanı</h3>
+  <p>XGBoost; ham sinyalleri, 1–2 s'lik kayan pencere istatistiklerini, PCA-SPE artıklarını ve IO-ARX artıklarını girdi olarak alıyor. Aynı 5 katlı protokolle her zaman adımında "arıza var mı" olasılığını veriyor.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>Tür</th><th>AUROC</th><th>AUPRC</th><th>≤5 s tespit</th><th>Medyan gecikme</th><th>Hata durumundan önce uyarı</th><th>Motor</th><th>Aileron</th><th>Rudder</th><th>Kök neden: arıza tipi doğruluğu</th><th>Kod</th></tr></thead>
+    <tbody>{{SUP_ROWS}}</tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="chart" id="c-tr1"><h4>PCA-SPE skoru</h4><p class="sub">Motor arızası, uçuş 2018-07-30-16-39-00_1</p><svg role="img" aria-label="PCA-SPE skor zaman serisi"></svg></div>
+    <div class="chart" id="c-tr2"><h4>Denetimli XGBoost olasılığı</h4><p class="sub">Aynı uçuş</p><svg role="img" aria-label="XGBoost olasılık zaman serisi"></svg></div>
+  </div>
+  <p class="note">0 s arıza anı, kesikli kırmızı çizgi hata durumu (≥10 m irtifa kaybı, 9.2 s'de), yatay kesikli çizgi ≤2 yanlış alarm bütçesindeki eşik. Bu uçuşta PCA-SPE 8.8 s'de, XGBoost 0.8 s'de alarm verdi; yani hata durumundan 8.4 s önce.</p>
+  <h3>Görülmemiş arıza tipi testi</h3>
+  <p>Her arıza tipi eğitimden tamamen çıkarılıp yalnızca o tip üzerinde test edildi:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Test edilen arıza</th><th>XGBoost, eğitimde görmüş</th><th>XGBoost, hiç görmemiş</th><th>Denetimsiz PCA-SPE</th></tr></thead>
+    <tbody>{{HOLD_ROWS}}</tbody>
+  </table></div>
+  <p>Denetimli model ancak gördüğü arıza tiplerinde güçlü. Görmediği motor arızalarında yakalama oranı PCA-SPE'nin altına düşüyor (10/23 karşısında 15/23). Bu yüzden iki katman birlikte gerekiyor.</p>
+</section>
+
+<section>
+  <h2>Önerilen sistem mimarisi</h2>
+  <div class="layers">
+    <div class="layer"><span class="k">0 · Veri kürasyonu</span><p>Sabit ve kopya sütunları atın, |r|&gt;0.99 gruplarından bir temsilci tutun. Bağlam sinyallerini (konum, yön, irtifa seviyesi, ortam) ayırın ve uçuş fazını etiketleyin. Komut eksi ölçüm türetilmiş hatalarını ekleyin. Bu adım bu çalışmada en büyük kazancı sağladı.</p></div>
+    <div class="layer"><span class="k">1 · Denetimsiz izleme</span><p><strong>Sparse PCA</strong> (veya PCA-SPE + Hotelling T²) yalnızca normal uçuşlarla eğitilir. Bilinmeyen anomalileri yakalar, sinyal başına katkıyla kök nedeni gösterir, saniyenin altında eğitilir ve sertifikasyon açısından açıklanabilir. Yanına fizik yapılı bir IO modeli (komut → tepki) koyarak kök nedeni eksen bazında netleştirin.</p></div>
+    <div class="layer"><span class="k">2 · Denetimli erken uyarı</span><p>Etiketli geçmiş arızalarla eğitilen gradient boosting (veya GRU) "H s içinde hata durumu" olasılığını üretir. Girdisi 1. katmanın artıklarıdır, kök neden TreeSHAP ile açıklanır. Bu çalışmada motor arızalarını 0.7 s'de yakaladı ve hata durumlarının %92'sinde önceden uyardı.</p></div>
+    <div class="layer"><span class="k">3 · Karar</span><p>Alarm = katman 2 VEYA katman 1 kalıcı eşik aşımı. Eşik, kabul edilebilir yanlış alarm oranına (uçuş saati başına) göre doğrulama uçuşlarında seçilir. Katman 1 tetikleyip katman 2 tetiklemiyorsa bu "yeni tip anomali" olarak işaretlenir ve etiketlenip katman 2'ye geri beslenir.</p></div>
+  </div>
+  <p>GRU, LSTM ve GAT tabanlı graf modelleri (GDN, MTAD-GAT) bu ölçekte (47 uçuş) avantaj sağlamadı. Daha fazla uçuş verisi biriktiğinde (yüzlerce veya binlerce uçuş) 1. katmanda PCA'nın yerine aday olarak yeniden denenmeliler. O durumda PCA girdisiyle başlamak (TranAD+PCA, GDN+PCA) hem belleği hem eğitim süresini düşürür.</p>
+</section>
+
+<section>
+  <h2>Kendi veriniz için yol haritası</h2>
+  <ol>
+    <li>Yukarıdaki indirgeme hunisini kendi 200+ parametrenize uygulayın (<span class="code">eda.py</span>). Sabit, kopya ve |r|&gt;0.99 sayıları türetilmişlik derecesini gösterir.</li>
+    <li>Her sütunu "dinamik / komut / bağlam / türetilmiş" olarak sınıflandırın. Bunu alan uzmanıyla yapın: bu çalışmada en çok etki eden adım buydu.</li>
+    <li>Arızadan önceki pencerede öncül sinyal olup olmadığını öncül AUROC ile test edin. Bu, "10 s önceden tahmin" hedefinin verinizde mümkün olup olmadığını söyler.</li>
+    <li><span class="code">bench.py</span>'deki <span class="code">alfa_loader</span> yerine kendi yükleyicinizi koyup aynı karşılaştırmayı çalıştırın. Yöntem arayüzü veriden bağımsız.</li>
+    <li>Etiketli arıza olaylarınız varsa <span class="code">supervised.py</span> katmanını ekleyin ve mutlaka görülmemiş arıza tipi testini yapın.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Sınırlamalar</h2>
+  <ul>
+    <li>Küçük veri: 37 arızalı uçuş, bazı tiplerde 2–7 örnek. Tek tohum (seed) ve 5 kat kullanıldı; güven aralığı geniş. ±0.03 AUROC farkları anlamlı sayılmamalı.</li>
+    <li>Hiperparametreler resmî repoların varsayılanları; yöntem başına ayar yapılmadı. Derin modeller ayarla iyileşebilir, ama aynı ayar bütçesi PCA'ya da uygulanmalı.</li>
+    <li>Uyumluluk yamaları: GDN (PyG ≥2 <span class="code">softmax</span>/<span class="code">node_dim</span>) ve TranAD (torch ≥2 <span class="code">is_causal</span>) için tek satırlık değişiklikler; VQRAE'de cupy çekirdeği yerine reponun saf PyTorch yolu kullanıldı. PCA-AAE ve S-NLPCA'nın resmî kodu olmadığı için bu çalışmada uygulandı.</li>
+    <li>Bütçe bazlı olay metrikleri test etiketleriyle seçilen bir işletim noktasıdır (ROC eğrisindeki bir nokta gibi). Yöntemleri eşit yanlış alarmda kıyaslar ama dağıtım performansı değildir. Doğrulama eşiğiyle elde edilen değerler <span class="code">results/phys/summary.csv</span> dosyasında.</li>
+    <li>"Hata durumu" tanımı (≥10 m irtifa kaybı) bu çalışmaya özgü. Kontrol yüzeyi arızalarının çoğu bu duruma girmiyor.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Dosyalar</h2>
+  <p class="code">uav-anomaly-pca-benchmark/</p>
+  <ul>
+    <li><span class="code">alfa_loader.py</span>: ROS CSV'lerini 10 Hz tek tabloya hizalar, arıza etiketlerini çıkarır</li>
+    <li><span class="code">eda.py</span>: indirgeme hunisi, korelasyon ve PCA varyansı</li>
+    <li><span class="code">bench.py</span>: 21 yöntem, ortak protokol (<span class="code">--features phys|all</span>)</li>
+    <li><span class="code">supervised.py</span>: XGBoost erken uyarı ve TreeSHAP kök neden (<span class="code">--holdout_kind</span>)</li>
+    <li><span class="code">evaluate.py</span>: metrikler, kök neden değerlendirmesi, ensemble · <span class="code">results/*/summary.csv</span></li>
+    <li><span class="code">repos/</span>: TranAD, GDN, mtad-gat-pytorch, Bi-VQRAE, usad (resmî kodlar, uyumluluk yamalarıyla)</li>
+  </ul>
+</section>
+</div>
+
+<script>
+const DATA = {{DATA}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function tip(box){ let t=box.querySelector(".tip"); if(!t){t=document.createElement("div");t.className="tip";t.hidden=true;box.appendChild(t);} return t; }
+function showTip(box, html, evt){ const t=tip(box); t.innerHTML=html; t.hidden=false; const r=box.getBoundingClientRect(); let x=evt.clientX-r.left+12, y=evt.clientY-r.top-10; if(x+t.offsetWidth>r.width) x=evt.clientX-r.left-t.offsetWidth-12; t.style.left=x+"px"; t.style.top=y+"px"; }
+function hideTip(box){ tip(box).hidden=true; }
+const PCA_SET = new Set(["PCA-SPE","SparsePCA","KernelPCA","NLPCA-AE","S-NLPCA","PCA-AAE"]);
+
+function bars(){
+  const box=document.getElementById("c-bars"), svg=box.querySelector("svg"); svg.innerHTML="";
+  const rows=DATA.bars, W=900, rowH=22, L=150, R=50, T=8, H=T+rows.length*rowH+26;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x0=0.5, x1=0.85, sx=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  for(let v=0.5; v<=0.851; v+=0.05){ const X=sx(v); el("line",{x1:X,x2:X,y1:T,y2:H-22,stroke:css("--grid"),"stroke-width":1},svg); const tx=el("text",{x:X,y:H-6,"text-anchor":"middle","font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); tx.textContent=v.toFixed(2); }
+  rows.forEach((r,i)=>{
+    const y=T+i*rowH, hi=PCA_SET.has(r.m);
+    const lab=el("text",{x:L-8,y:y+rowH/2+4,"text-anchor":"end","font-size":12,fill:css(hi?"--ink":"--ink2"),"font-weight":hi?600:400,"font-family":"IBM Plex Sans, sans-serif"},svg); lab.textContent=r.m;
+    const w=Math.max(2,sx(r.v)-L);
+    el("path",{d:`M${L},${y+4} h${w-4} a4,4 0 0 1 4,4 v${rowH-16} a4,4 0 0 1 -4,4 h${-(w-4)} z`,fill:hi?css("--s1"):css("--muted"),opacity:hi?1:0.55},svg);
+    const v=el("text",{x:L+w+6,y:y+rowH/2+4,"font-size":11.5,fill:css("--ink2"),"font-family":"IBM Plex Mono, monospace"},svg); v.textContent=r.v.toFixed(3);
+    const hit=el("rect",{x:0,y:y,width:W,height:rowH,fill:"transparent"},svg);
+    hit.addEventListener("mousemove",e=>showTip(box,`${r.m}<br>AUROC ${r.v.toFixed(3)}<br>≤5 s tespit %${Math.round(r.d5*100)}`,e));
+    hit.addEventListener("mouseleave",()=>hideTip(box));
+  });
+}
+function dumb(){
+  const box=document.getElementById("c-dumb"), svg=box.querySelector("svg"); svg.innerHTML="";
+  const rows=DATA.dumb, W=900, rowH=30, L=130, R=40, T=8, H=T+rows.length*rowH+26;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x0=0.55, x1=0.8, sx=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  for(let v=0.55; v<=0.801; v+=0.05){ const X=sx(v); el("line",{x1:X,x2:X,y1:T,y2:H-22,stroke:css("--grid")},svg); const tx=el("text",{x:X,y:H-6,"text-anchor":"middle","font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); tx.textContent=v.toFixed(2); }
+  rows.forEach((r,i)=>{
+    const y=T+i*rowH+rowH/2;
+    const lab=el("text",{x:L-10,y:y+4,"text-anchor":"end","font-size":12.5,fill:css("--ink"),"font-family":"IBM Plex Sans, sans-serif"},svg); lab.textContent=r.m;
+    el("line",{x1:sx(r.raw),x2:sx(r.pca),y1:y,y2:y,stroke:css("--rule"),"stroke-width":3},svg);
+    [["raw","--s1"],["pca","--s2"]].forEach(([k,c])=>{
+      const dot=el("circle",{cx:sx(r[k]),cy:y,r:6,fill:css(c),stroke:css("--panel"),"stroke-width":2},svg);
+      const hit=el("circle",{cx:sx(r[k]),cy:y,r:13,fill:"transparent"},svg);
+      hit.addEventListener("mousemove",e=>showTip(box,`${r.m} · ${k==="raw"?"ham":"PCA"}<br>AUROC ${r[k].toFixed(3)}`,e));
+      hit.addEventListener("mouseleave",()=>hideTip(box));
+    });
+    const d=r.pca-r.raw, t=el("text",{x:Math.max(sx(r.raw),sx(r.pca))+12,y:y+4,"font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=(d>=0?"+":"")+d.toFixed(3);
+  });
+}
+function trace(id, key, ymaxCap){
+  const box=document.getElementById(id), svg=box.querySelector("svg"); svg.innerHTML="";
+  const tr=DATA.trace[key], th=DATA.trace.t_haz, W=440, H=220, L=40, R=12, T=10, B=28;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const xs=tr.t, ys=tr.s.map(v=>Math.min(v,ymaxCap));
+  const xmin=xs[0], xmax=xs[xs.length-1], ymax=ymaxCap, ymin=Math.min(0,...ys);
+  const sx=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R), sy=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+  const ticksY=key==="SUP-XGB"?[0,0.5,1]:[0,10,20,30];
+  ticksY.forEach(v=>{ el("line",{x1:L,x2:W-R,y1:sy(v),y2:sy(v),stroke:css("--grid")},svg); const t=el("text",{x:L-6,y:sy(v)+4,"text-anchor":"end","font-size":10.5,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=v; });
+  for(let v=Math.ceil(xmin/10)*10; v<=xmax; v+=10){ const t=el("text",{x:sx(v),y:H-8,"text-anchor":"middle","font-size":10.5,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=(v>0?"+":"")+v+" s"; }
+  el("rect",{x:sx(0),y:T,width:sx(xmax)-sx(0),height:H-T-B,fill:css("--amber-soft"),opacity:0.6},svg);
+  el("line",{x1:sx(0),x2:sx(0),y1:T,y2:H-B,stroke:css("--amber"),"stroke-width":1.5},svg);
+  el("line",{x1:sx(th),x2:sx(th),y1:T,y2:H-B,stroke:"#d03b3b","stroke-width":1.5,"stroke-dasharray":"4 3"},svg);
+  el("line",{x1:L,x2:W-R,y1:sy(Math.min(tr.thr,ymax)),y2:sy(Math.min(tr.thr,ymax)),stroke:css("--ink2"),"stroke-dasharray":"5 4"},svg);
+  const d=xs.map((x,i)=>(i?"L":"M")+sx(x).toFixed(1)+","+sy(ys[i]).toFixed(1)).join("");
+  el("path",{d,fill:"none",stroke:css("--s1"),"stroke-width":2,"stroke-linejoin":"round"},svg);
+  if(tr.det!==null){ const i=xs.findIndex(x=>x>=tr.det); el("circle",{cx:sx(xs[i]),cy:sy(ys[i]),r:5,fill:css("--s1"),stroke:css("--panel"),"stroke-width":2},svg);
+    const t=el("text",{x:sx(xs[i])+(sx(xs[i])>W-120?-8:8),y:T+12,"text-anchor":sx(xs[i])>W-120?"end":"start","font-size":11,fill:css("--ink"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent="alarm "+tr.det.toFixed(1)+" s"; }
+  const cross=el("line",{x1:0,x2:0,y1:T,y2:H-B,stroke:css("--muted"),opacity:0},svg);
+  const hit=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+  hit.addEventListener("mousemove",e=>{ const r=svg.getBoundingClientRect(); const vx=xmin+((e.clientX-r.left)/r.width*W-L)/(W-L-R)*(xmax-xmin); let i=0; while(i<xs.length-1&&xs[i]<vx) i++; cross.setAttribute("x1",sx(xs[i])); cross.setAttribute("x2",sx(xs[i])); cross.setAttribute("opacity",1); showTip(box,`t = ${xs[i]>0?"+":""}${xs[i].toFixed(1)} s<br>skor ${tr.s[i].toFixed(2)} · eşik ${tr.thr.toFixed(2)}`,e); });
+  hit.addEventListener("mouseleave",()=>{ cross.setAttribute("opacity",0); hideTip(box); });
+}
+function draw(){ bars(); dumb(); trace("c-tr1","PCA-SPE",30); trace("c-tr2","SUP-XGB",1.05); }
+draw();
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+</script>

@@ -1,0 +1,321 @@
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.02145218849182129, 'score_s': 0.07724881172180176, 'n_feat': 40, 'k': 15}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.013349533081054688, 'score_s': 0.04937911033630371, 'n_feat': 40, 'k': 15}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.014568090438842773, 'score_s': 0.061101436614990234, 'n_feat': 40, 'k': 15}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.02051711082458496, 'score_s': 0.06349968910217285, 'n_feat': 40, 'k': 16}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.021825790405273438, 'score_s': 0.04801678657531738, 'n_feat': 40, 'k': 16}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 7s, {'fold': 0, 'fit_s': 7.001049280166626, 'score_s': 0.1472489833831787, 'n_feat': 40, 'k': 15, 'sparsity': 0.365}
+  [SparsePCA] fold 1: fit 2s, {'fold': 1, 'fit_s': 1.754213809967041, 'score_s': 0.16050100326538086, 'n_feat': 40, 'k': 15, 'sparsity': 0.30333333333333334}
+  [SparsePCA] fold 2: fit 2s, {'fold': 2, 'fit_s': 1.8584294319152832, 'score_s': 0.3081986904144287, 'n_feat': 40, 'k': 15, 'sparsity': 0.3}
+  [SparsePCA] fold 3: fit 2s, {'fold': 3, 'fit_s': 1.8423383235931396, 'score_s': 0.1387622356414795, 'n_feat': 40, 'k': 16, 'sparsity': 0.3328125}
+  [SparsePCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 2.11055326461792, 'score_s': 0.45250439643859863, 'n_feat': 40, 'k': 16, 'sparsity': 0.33125}
+==> KernelPCA
+  [KernelPCA] fold 0: fit 12s, {'fold': 0, 'fit_s': 12.117095232009888, 'score_s': 1.9141550064086914, 'n_feat': 40, 'k': 15}
+  [KernelPCA] fold 1: fit 6s, {'fold': 1, 'fit_s': 6.431941032409668, 'score_s': 2.247605323791504, 'n_feat': 40, 'k': 15}
+  [KernelPCA] fold 2: fit 9s, {'fold': 2, 'fit_s': 8.91920518875122, 'score_s': 1.6037061214447021, 'n_feat': 40, 'k': 15}
+  [KernelPCA] fold 3: fit 9s, {'fold': 3, 'fit_s': 8.527191877365112, 'score_s': 1.2788381576538086, 'n_feat': 40, 'k': 16}
+  [KernelPCA] fold 4: fit 5s, {'fold': 4, 'fit_s': 4.78050971031189, 'score_s': 1.5075855255126953, 'n_feat': 40, 'k': 16}
+==> NLPCA-AE
+  [NLPCA-AE] fold 0: fit 6s, {'fold': 0, 'fit_s': 6.1503682136535645, 'score_s': 0.06916189193725586, 'n_feat': 40, 'k': 15, 'epochs': 40, 'w_small_frac': 0.0119140625}
+  [NLPCA-AE] fold 1: fit 5s, {'fold': 1, 'fit_s': 4.548547029495239, 'score_s': 0.0565190315246582, 'n_feat': 40, 'k': 15, 'epochs': 37, 'w_small_frac': 0.0125}
+  [NLPCA-AE] fold 2: fit 4s, {'fold': 2, 'fit_s': 4.494945526123047, 'score_s': 0.032266855239868164, 'n_feat': 40, 'k': 15, 'epochs': 40, 'w_small_frac': 0.00859375}
+  [NLPCA-AE] fold 3: fit 6s, {'fold': 3, 'fit_s': 5.558671712875366, 'score_s': 0.07276654243469238, 'n_feat': 40, 'k': 16, 'epochs': 40, 'w_small_frac': 0.0078125}
+  [NLPCA-AE] fold 4: fit 5s, {'fold': 4, 'fit_s': 4.753154039382935, 'score_s': 0.03634142875671387, 'n_feat': 40, 'k': 16, 'epochs': 40, 'w_small_frac': 0.011328125}
+==> S-NLPCA
+  [S-NLPCA] fold 0: fit 5s, {'fold': 0, 'fit_s': 5.373816251754761, 'score_s': 0.06016945838928223, 'n_feat': 40, 'k': 15, 'epochs': 40, 'w_small_frac': 0.0095703125}
+  [S-NLPCA] fold 1: fit 5s, {'fold': 1, 'fit_s': 5.285048723220825, 'score_s': 0.04571270942687988, 'n_feat': 40, 'k': 15, 'epochs': 40, 'w_small_frac': 0.010546875}
+  [S-NLPCA] fold 2: fit 6s, {'fold': 2, 'fit_s': 6.025190114974976, 'score_s': 0.02974534034729004, 'n_feat': 40, 'k': 15, 'epochs': 40, 'w_small_frac': 0.009375}
+  [S-NLPCA] fold 3: fit 6s, {'fold': 3, 'fit_s': 5.848210334777832, 'score_s': 0.03001880645751953, 'n_feat': 40, 'k': 16, 'epochs': 40, 'w_small_frac': 0.0091796875}
+  [S-NLPCA] fold 4: fit 7s, {'fold': 4, 'fit_s': 6.816616773605347, 'score_s': 0.046231985092163086, 'n_feat': 40, 'k': 16, 'epochs': 40, 'w_small_frac': 0.01171875}
+==> PCA-AAE
+  [PCA-AAE] fold 0: fit 11s, {'fold': 0, 'fit_s': 11.059638261795044, 'score_s': 0.036947011947631836, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [PCA-AAE] fold 1: fit 12s, {'fold': 1, 'fit_s': 11.721661806106567, 'score_s': 0.036661386489868164, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [PCA-AAE] fold 2: fit 13s, {'fold': 2, 'fit_s': 12.628372430801392, 'score_s': 0.029587745666503906, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [PCA-AAE] fold 3: fit 11s, {'fold': 3, 'fit_s': 11.297348499298096, 'score_s': 0.0368800163269043, 'n_feat': 40, 'k': 16, 'epochs': 40}
+  [PCA-AAE] fold 4: fit 11s, {'fold': 4, 'fit_s': 10.570865869522095, 'score_s': 0.037039756774902344, 'n_feat': 40, 'k': 16, 'epochs': 40}
+==> IO-ARX
+  [IO-ARX] fold 0: fit 1s, {'fold': 0, 'fit_s': 0.6550209522247314, 'score_s': 0.08582210540771484, 'n_feat': 40, 'n_resp': 28, 'n_cmd': 8}
+  [IO-ARX] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.4696536064147949, 'score_s': 0.062227487564086914, 'n_feat': 40, 'n_resp': 28, 'n_cmd': 8}
+  [IO-ARX] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.39615893363952637, 'score_s': 0.0628666877746582, 'n_feat': 40, 'n_resp': 28, 'n_cmd': 8}
+  [IO-ARX] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.17374205589294434, 'score_s': 0.06392979621887207, 'n_feat': 40, 'n_resp': 28, 'n_cmd': 8}
+  [IO-ARX] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.36522674560546875, 'score_s': 0.05887794494628906, 'n_feat': 40, 'n_resp': 28, 'n_cmd': 8}
+==> IO-GRU
+  [IO-GRU] fold 0: fit 5s, {'fold': 0, 'fit_s': 5.47429084777832, 'score_s': 0.07196569442749023, 'n_feat': 40, 'k': 40, 'epochs': 23}
+  [IO-GRU] fold 1: fit 7s, {'fold': 1, 'fit_s': 7.477383375167847, 'score_s': 0.05557894706726074, 'n_feat': 40, 'k': 40, 'epochs': 27}
+  [IO-GRU] fold 2: fit 7s, {'fold': 2, 'fit_s': 6.868378400802612, 'score_s': 0.07254481315612793, 'n_feat': 40, 'k': 40, 'epochs': 27}
+  [IO-GRU] fold 3: fit 6s, {'fold': 3, 'fit_s': 6.38835334777832, 'score_s': 0.1997082233428955, 'n_feat': 40, 'k': 40, 'epochs': 23}
+  [IO-GRU] fold 4: fit 7s, {'fold': 4, 'fit_s': 6.753789663314819, 'score_s': 0.28236818313598633, 'n_feat': 40, 'k': 40, 'epochs': 26}
+==> GRU-Forecast
+  [GRU-Forecast] fold 0: fit 6s, {'fold': 0, 'fit_s': 6.191978931427002, 'score_s': 0.09111738204956055, 'n_feat': 40, 'k': 40, 'epochs': 26}
+  [GRU-Forecast] fold 1: fit 7s, {'fold': 1, 'fit_s': 7.109762668609619, 'score_s': 0.05791831016540527, 'n_feat': 40, 'k': 40, 'epochs': 27}
+  [GRU-Forecast] fold 2: fit 10s, {'fold': 2, 'fit_s': 9.962476253509521, 'score_s': 0.06215500831604004, 'n_feat': 40, 'k': 40, 'epochs': 31}
+  [GRU-Forecast] fold 3: fit 8s, {'fold': 3, 'fit_s': 7.6587395668029785, 'score_s': 0.043883323669433594, 'n_feat': 40, 'k': 40, 'epochs': 24}
+  [GRU-Forecast] fold 4: fit 8s, {'fold': 4, 'fit_s': 8.394012928009033, 'score_s': 0.058393239974975586, 'n_feat': 40, 'k': 40, 'epochs': 27}
+==> GRU-Forecast+PCA
+  [GRU-Forecast+PCA] fold 0: fit 6s, {'fold': 0, 'fit_s': 6.303167819976807, 'score_s': 0.0677938461303711, 'n_feat': 40, 'k': 15, 'epochs': 22}
+  [GRU-Forecast+PCA] fold 1: fit 8s, {'fold': 1, 'fit_s': 7.876749753952026, 'score_s': 0.12436151504516602, 'n_feat': 40, 'k': 15, 'epochs': 27}
+  [GRU-Forecast+PCA] fold 2: fit 10s, {'fold': 2, 'fit_s': 9.902029037475586, 'score_s': 0.047895193099975586, 'n_feat': 40, 'k': 15, 'epochs': 31}
+  [GRU-Forecast+PCA] fold 3: fit 8s, {'fold': 3, 'fit_s': 7.654653072357178, 'score_s': 0.07796978950500488, 'n_feat': 40, 'k': 16, 'epochs': 22}
+  [GRU-Forecast+PCA] fold 4: fit 7s, {'fold': 4, 'fit_s': 6.789934873580933, 'score_s': 0.30483436584472656, 'n_feat': 40, 'k': 16, 'epochs': 22}
+==> LSTM-AE
+  [LSTM-AE] fold 0: fit 11s, {'fold': 0, 'fit_s': 10.984659433364868, 'score_s': 0.3199331760406494, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [LSTM-AE] fold 1: fit 11s, {'fold': 1, 'fit_s': 11.15520691871643, 'score_s': 0.10311055183410645, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [LSTM-AE] fold 2: fit 13s, {'fold': 2, 'fit_s': 12.570324420928955, 'score_s': 0.04262590408325195, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [LSTM-AE] fold 3: fit 11s, {'fold': 3, 'fit_s': 10.842634916305542, 'score_s': 0.0358273983001709, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [LSTM-AE] fold 4: fit 11s, {'fold': 4, 'fit_s': 11.069562911987305, 'score_s': 0.05679774284362793, 'n_feat': 40, 'k': 40, 'epochs': 40}
+==> LSTM-AE+PCA
+  [LSTM-AE+PCA] fold 0: fit 11s, {'fold': 0, 'fit_s': 11.149871349334717, 'score_s': 0.06392431259155273, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [LSTM-AE+PCA] fold 1: fit 12s, {'fold': 1, 'fit_s': 12.157466411590576, 'score_s': 0.08838391304016113, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [LSTM-AE+PCA] fold 2: fit 11s, {'fold': 2, 'fit_s': 11.371272087097168, 'score_s': 0.06034064292907715, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [LSTM-AE+PCA] fold 3: fit 10s, {'fold': 3, 'fit_s': 10.425879955291748, 'score_s': 0.04263591766357422, 'n_feat': 40, 'k': 16, 'epochs': 40}
+  [LSTM-AE+PCA] fold 4: fit 11s, {'fold': 4, 'fit_s': 11.043331384658813, 'score_s': 0.051076412200927734, 'n_feat': 40, 'k': 16, 'epochs': 40}
+==> USAD
+  [USAD] fold 0: fit 20s, {'fold': 0, 'fit_s': 19.676395177841187, 'score_s': 0.3453042507171631, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [USAD] fold 1: fit 22s, {'fold': 1, 'fit_s': 22.17511820793152, 'score_s': 0.04155755043029785, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [USAD] fold 2: fit 23s, {'fold': 2, 'fit_s': 22.589519023895264, 'score_s': 0.058538198471069336, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [USAD] fold 3: fit 24s, {'fold': 3, 'fit_s': 23.898526191711426, 'score_s': 0.05982851982116699, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [USAD] fold 4: fit 23s, {'fold': 4, 'fit_s': 22.65274429321289, 'score_s': 0.038779497146606445, 'n_feat': 40, 'k': 40, 'epochs': 40}
+==> USAD+PCA
+  [USAD+PCA] fold 0: fit 20s, {'fold': 0, 'fit_s': 20.31122398376465, 'score_s': 0.048241376876831055, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [USAD+PCA] fold 1: fit 21s, {'fold': 1, 'fit_s': 21.183796644210815, 'score_s': 0.03932070732116699, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [USAD+PCA] fold 2: fit 21s, {'fold': 2, 'fit_s': 20.711883783340454, 'score_s': 0.0407567024230957, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [USAD+PCA] fold 3: fit 23s, {'fold': 3, 'fit_s': 23.199699878692627, 'score_s': 0.03454232215881348, 'n_feat': 40, 'k': 16, 'epochs': 40}
+  [USAD+PCA] fold 4: fit 24s, {'fold': 4, 'fit_s': 24.05227303504944, 'score_s': 0.04014945030212402, 'n_feat': 40, 'k': 16, 'epochs': 40}
+==> MTAD-GAT
+  [MTAD-GAT] fold 0: fit 66s, {'fold': 0, 'fit_s': 66.14530420303345, 'score_s': 0.30260372161865234, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [MTAD-GAT] fold 1: fit 69s, {'fold': 1, 'fit_s': 68.68943667411804, 'score_s': 0.29241394996643066, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [MTAD-GAT] fold 2: fit 77s, {'fold': 2, 'fit_s': 77.00563073158264, 'score_s': 0.3535118103027344, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [MTAD-GAT] fold 3: fit 77s, {'fold': 3, 'fit_s': 76.641428232193, 'score_s': 0.3081398010253906, 'n_feat': 40, 'k': 40, 'epochs': 40}
+  [MTAD-GAT] fold 4: fit 74s, {'fold': 4, 'fit_s': 73.74854826927185, 'score_s': 0.4620668888092041, 'n_feat': 40, 'k': 40, 'epochs': 40}
+==> MTAD-GAT+PCA
+  [MTAD-GAT+PCA] fold 0: fit 34s, {'fold': 0, 'fit_s': 34.10123872756958, 'score_s': 0.15215635299682617, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 1: fit 36s, {'fold': 1, 'fit_s': 35.55214285850525, 'score_s': 0.3422379493713379, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 2: fit 36s, {'fold': 2, 'fit_s': 36.31669998168945, 'score_s': 0.12488150596618652, 'n_feat': 40, 'k': 15, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 3: fit 38s, {'fold': 3, 'fit_s': 38.23502016067505, 'score_s': 0.1089935302734375, 'n_feat': 40, 'k': 16, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 4: fit 43s, {'fold': 4, 'fit_s': 43.03933882713318, 'score_s': 0.17798185348510742, 'n_feat': 40, 'k': 16, 'epochs': 40}
+==> GDN
+  [GDN] fold 0: fit 31s, {'fold': 0, 'fit_s': 30.884576320648193, 'score_s': 0.6603775024414062, 'n_feat': 40, 'k': 40, 'epochs': 16}
+  [GDN] fold 1: fit 22s, {'fold': 1, 'fit_s': 22.097683906555176, 'score_s': 0.30104923248291016, 'n_feat': 40, 'k': 40, 'epochs': 13}
+  [GDN] fold 2: fit 36s, {'fold': 2, 'fit_s': 35.604525089263916, 'score_s': 0.5748598575592041, 'n_feat': 40, 'k': 40, 'epochs': 19}
+  [GDN] fold 3: fit 30s, {'fold': 3, 'fit_s': 30.16566824913025, 'score_s': 0.22206640243530273, 'n_feat': 40, 'k': 40, 'epochs': 18}
+  [GDN] fold 4: fit 45s, {'fold': 4, 'fit_s': 45.47947359085083, 'score_s': 0.29390859603881836, 'n_feat': 40, 'k': 40, 'epochs': 27}
+==> GDN+PCA
+  [GDN+PCA] fold 0: fit 39s, {'fold': 0, 'fit_s': 39.17626905441284, 'score_s': 0.6839685440063477, 'n_feat': 40, 'k': 15, 'epochs': 30}
+  [GDN+PCA] fold 1: fit 28s, {'fold': 1, 'fit_s': 27.78914451599121, 'score_s': 0.641845703125, 'n_feat': 40, 'k': 15, 'epochs': 19}
+  [GDN+PCA] fold 2: fit 21s, {'fold': 2, 'fit_s': 20.767277002334595, 'score_s': 0.23417258262634277, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [GDN+PCA] fold 3: fit 20s, {'fold': 3, 'fit_s': 19.85063862800598, 'score_s': 0.2166144847869873, 'n_feat': 40, 'k': 16, 'epochs': 14}
+  [GDN+PCA] fold 4: fit 31s, {'fold': 4, 'fit_s': 31.05080556869507, 'score_s': 0.6356978416442871, 'n_feat': 40, 'k': 16, 'epochs': 22}
+==> VQRAE
+  [VQRAE] fold 0: fit 64s, {'fold': 0, 'fit_s': 64.18507742881775, 'score_s': 0.7262749671936035, 'n_feat': 40, 'k': 40, 'epochs': 16}
+  [VQRAE] fold 1: fit 99s, {'fold': 1, 'fit_s': 99.18500781059265, 'score_s': 0.46169137954711914, 'n_feat': 40, 'k': 40, 'epochs': 23}
+  [VQRAE] fold 2: fit 92s, {'fold': 2, 'fit_s': 91.57220983505249, 'score_s': 0.16288971900939941, 'n_feat': 40, 'k': 40, 'epochs': 20}
+  [VQRAE] fold 3: fit 109s, {'fold': 3, 'fit_s': 108.61204266548157, 'score_s': 0.5839707851409912, 'n_feat': 40, 'k': 40, 'epochs': 23}
+  [VQRAE] fold 4: fit 78s, {'fold': 4, 'fit_s': 77.50430560112, 'score_s': 0.6957378387451172, 'n_feat': 40, 'k': 40, 'epochs': 17}
+==> VQRAE+PCA
+  [VQRAE+PCA] fold 0: fit 46s, {'fold': 0, 'fit_s': 46.279560565948486, 'score_s': 0.9839682579040527, 'n_feat': 40, 'k': 15, 'epochs': 11}
+  [VQRAE+PCA] fold 1: fit 46s, {'fold': 1, 'fit_s': 45.77287769317627, 'score_s': 0.5855813026428223, 'n_feat': 40, 'k': 15, 'epochs': 10}
+  [VQRAE+PCA] fold 2: fit 69s, {'fold': 2, 'fit_s': 68.51870846748352, 'score_s': 0.7031009197235107, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [VQRAE+PCA] fold 3: fit 64s, {'fold': 3, 'fit_s': 64.39432787895203, 'score_s': 1.0865378379821777, 'n_feat': 40, 'k': 16, 'epochs': 14}
+  [VQRAE+PCA] fold 4: fit 46s, {'fold': 4, 'fit_s': 45.937772274017334, 'score_s': 0.6595363616943359, 'n_feat': 40, 'k': 16, 'epochs': 10}
+==> TranAD
+  [TranAD] fold 0: fit 30s, {'fold': 0, 'fit_s': 30.072367906570435, 'score_s': 0.09524941444396973, 'n_feat': 40, 'k': 40, 'epochs': 15}
+  [TranAD] fold 1: fit 35s, {'fold': 1, 'fit_s': 34.99651288986206, 'score_s': 0.09017539024353027, 'n_feat': 40, 'k': 40, 'epochs': 15}
+  [TranAD] fold 2: fit 38s, {'fold': 2, 'fit_s': 38.27454710006714, 'score_s': 0.17577552795410156, 'n_feat': 40, 'k': 40, 'epochs': 15}
+  [TranAD] fold 3: fit 45s, {'fold': 3, 'fit_s': 44.62829065322876, 'score_s': 0.07692718505859375, 'n_feat': 40, 'k': 40, 'epochs': 15}
+  [TranAD] fold 4: fit 44s, {'fold': 4, 'fit_s': 43.877163887023926, 'score_s': 0.39582061767578125, 'n_feat': 40, 'k': 40, 'epochs': 15}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 35s, {'fold': 0, 'fit_s': 35.19511151313782, 'score_s': 0.07682132720947266, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 31s, {'fold': 1, 'fit_s': 30.63153910636902, 'score_s': 0.07843685150146484, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 36s, {'fold': 2, 'fit_s': 36.21254086494446, 'score_s': 0.3151266574859619, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 39s, {'fold': 3, 'fit_s': 39.072407960891724, 'score_s': 0.3273932933807373, 'n_feat': 40, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 35s, {'fold': 4, 'fit_s': 35.312723875045776, 'score_s': 0.42713403701782227, 'n_feat': 40, 'k': 16, 'epochs': 15}
+==> TranAD+SPCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [TranAD+SPCA] fold 0: fit 56s, {'fold': 0, 'fit_s': 55.59769940376282, 'score_s': 1.1563594341278076, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+SPCA] fold 1: fit 35s, {'fold': 1, 'fit_s': 34.688576221466064, 'score_s': 0.6112070083618164, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+SPCA] fold 2: fit 40s, {'fold': 2, 'fit_s': 39.84651589393616, 'score_s': 0.839561939239502, 'n_feat': 40, 'k': 15, 'epochs': 15}
+  [TranAD+SPCA] fold 3: fit 47s, {'fold': 3, 'fit_s': 47.41319561004639, 'score_s': 0.7395944595336914, 'n_feat': 40, 'k': 16, 'epochs': 15}
+  [TranAD+SPCA] fold 4: fit 37s, {'fold': 4, 'fit_s': 36.61118483543396, 'score_s': 0.7207624912261963, 'n_feat': 40, 'k': 16, 'epochs': 15}
+==> GRU-Forecast+SPCA
+  [GRU-Forecast+SPCA] fold 0: fit 11s, {'fold': 0, 'fit_s': 10.594463348388672, 'score_s': 0.6104397773742676, 'n_feat': 40, 'k': 15, 'epochs': 22}
+  [GRU-Forecast+SPCA] fold 1: fit 13s, {'fold': 1, 'fit_s': 13.04201865196228, 'score_s': 0.6929857730865479, 'n_feat': 40, 'k': 15, 'epochs': 26}
+  [GRU-Forecast+SPCA] fold 2: fit 11s, {'fold': 2, 'fit_s': 10.540700912475586, 'score_s': 0.2918846607208252, 'n_feat': 40, 'k': 15, 'epochs': 17}
+  [GRU-Forecast+SPCA] fold 3: fit 12s, {'fold': 3, 'fit_s': 12.180688381195068, 'score_s': 1.0376477241516113, 'n_feat': 40, 'k': 16, 'epochs': 23}
+  [GRU-Forecast+SPCA] fold 4: fit 12s, {'fold': 4, 'fit_s': 12.12537693977356, 'score_s': 0.7085492610931396, 'n_feat': 40, 'k': 16, 'epochs': 22}
+SUP-XGB fold 0 done
+SUP-XGB fold 1 done
+SUP-XGB fold 2 done
+SUP-XGB fold 3 done
+SUP-XGB fold 4 done
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+SUP-XGB-SPCA fold 0 done
+SUP-XGB-SPCA fold 1 done
+SUP-XGB-SPCA fold 2 done
+SUP-XGB-SPCA fold 3 done
+SUP-XGB-SPCA fold 4 done
+SUP-XGB_holdout-engine fold 0 done
+SUP-XGB_holdout-engine fold 1 done
+SUP-XGB_holdout-engine fold 2 done
+SUP-XGB_holdout-engine fold 3 done
+SUP-XGB_holdout-engine fold 4 done
+SUP-XGB_holdout-aileron fold 0 done
+SUP-XGB_holdout-aileron fold 1 done
+SUP-XGB_holdout-aileron fold 2 done
+SUP-XGB_holdout-aileron fold 3 done
+SUP-XGB_holdout-aileron fold 4 done
+SUP-XGB_holdout-rudder fold 0 done
+SUP-XGB_holdout-rudder fold 1 done
+SUP-XGB_holdout-rudder fold 2 done
+SUP-XGB_holdout-rudder fold 3 done
+SUP-XGB_holdout-rudder fold 4 done
+SUP-XGB_holdout-elevator fold 0 done
+SUP-XGB_holdout-elevator fold 1 done
+SUP-XGB_holdout-elevator fold 2 done
+SUP-XGB_holdout-elevator fold 3 done
+SUP-XGB_holdout-elevator fold 4 done
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.029286861419677734, 'score_s': 0.08970189094543457, 'n_feat': 44, 'k': 16}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.022544384002685547, 'score_s': 0.06290745735168457, 'n_feat': 44, 'k': 15}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.03605008125305176, 'score_s': 0.20052838325500488, 'n_feat': 44, 'k': 16}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.036852121353149414, 'score_s': 0.09856939315795898, 'n_feat': 44, 'k': 16}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.013165473937988281, 'score_s': 0.10863614082336426, 'n_feat': 44, 'k': 16}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 9s, {'fold': 0, 'fit_s': 8.817051649093628, 'score_s': 0.4493370056152344, 'n_feat': 44, 'k': 16, 'sparsity': 0.33238636363636365}
+  [SparsePCA] fold 1: fit 2s, {'fold': 1, 'fit_s': 2.0231235027313232, 'score_s': 0.5671746730804443, 'n_feat': 44, 'k': 15, 'sparsity': 0.2696969696969697}
+  [SparsePCA] fold 2: fit 2s, {'fold': 2, 'fit_s': 2.055830478668213, 'score_s': 0.35524463653564453, 'n_feat': 44, 'k': 16, 'sparsity': 0.3181818181818182}
+  [SparsePCA] fold 3: fit 2s, {'fold': 3, 'fit_s': 2.4923059940338135, 'score_s': 0.15755534172058105, 'n_feat': 44, 'k': 16, 'sparsity': 0.2897727272727273}
+  [SparsePCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 2.33052396774292, 'score_s': 0.5129406452178955, 'n_feat': 44, 'k': 16, 'sparsity': 0.31676136363636365}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 27s, {'fold': 0, 'fit_s': 27.13829779624939, 'score_s': 0.08339357376098633, 'n_feat': 44, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 29s, {'fold': 1, 'fit_s': 29.450748443603516, 'score_s': 0.07782316207885742, 'n_feat': 44, 'k': 15, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 27s, {'fold': 2, 'fit_s': 26.575154542922974, 'score_s': 0.06601953506469727, 'n_feat': 44, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 29s, {'fold': 3, 'fit_s': 28.59855341911316, 'score_s': 0.0811758041381836, 'n_feat': 44, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 28s, {'fold': 4, 'fit_s': 27.95486044883728, 'score_s': 0.07942557334899902, 'n_feat': 44, 'k': 16, 'epochs': 15}
+SUP-XGB fold 0 done
+SUP-XGB fold 1 done
+SUP-XGB fold 2 done
+SUP-XGB fold 3 done
+SUP-XGB fold 4 done
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.007734775543212891, 'score_s': 0.06124448776245117, 'n_feat': 32, 'k': 16}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.013617277145385742, 'score_s': 0.03907418251037598, 'n_feat': 31, 'k': 16}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.014262914657592773, 'score_s': 0.05678081512451172, 'n_feat': 32, 'k': 16}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.011079549789428711, 'score_s': 0.0422670841217041, 'n_feat': 32, 'k': 16}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.014398813247680664, 'score_s': 0.0492398738861084, 'n_feat': 32, 'k': 16}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 9s, {'fold': 0, 'fit_s': 9.039245843887329, 'score_s': 0.2580273151397705, 'n_feat': 32, 'k': 16, 'sparsity': 0.3046875}
+  [SparsePCA] fold 1: fit 2s, {'fold': 1, 'fit_s': 2.0004472732543945, 'score_s': 0.3522355556488037, 'n_feat': 31, 'k': 16, 'sparsity': 0.3467741935483871}
+  [SparsePCA] fold 2: fit 2s, {'fold': 2, 'fit_s': 2.0095653533935547, 'score_s': 0.22011637687683105, 'n_feat': 32, 'k': 16, 'sparsity': 0.30859375}
+  [SparsePCA] fold 3: fit 2s, {'fold': 3, 'fit_s': 2.0044209957122803, 'score_s': 0.20849609375, 'n_feat': 32, 'k': 16, 'sparsity': 0.298828125}
+  [SparsePCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 2.0519261360168457, 'score_s': 0.2172544002532959, 'n_feat': 32, 'k': 16, 'sparsity': 0.271484375}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 31s, {'fold': 0, 'fit_s': 30.962998151779175, 'score_s': 0.06460785865783691, 'n_feat': 32, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 32s, {'fold': 1, 'fit_s': 32.22942066192627, 'score_s': 0.053090572357177734, 'n_feat': 31, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 33s, {'fold': 2, 'fit_s': 33.340383529663086, 'score_s': 0.11855053901672363, 'n_feat': 32, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 30s, {'fold': 3, 'fit_s': 29.63341212272644, 'score_s': 0.07330870628356934, 'n_feat': 32, 'k': 16, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 32s, {'fold': 4, 'fit_s': 32.49786639213562, 'score_s': 0.09300804138183594, 'n_feat': 32, 'k': 16, 'epochs': 15}
+SUP-XGB fold 0 done
+SUP-XGB fold 1 done
+SUP-XGB fold 2 done
+SUP-XGB fold 3 done
+SUP-XGB fold 4 done
+SUP-XGB_holdout-engine fold 0 done
+SUP-XGB_holdout-engine fold 1 done
+SUP-XGB_holdout-engine fold 2 done
+SUP-XGB_holdout-engine fold 3 done
+SUP-XGB_holdout-engine fold 4 done
+SUP-XGB_holdout-aileron fold 0 done
+SUP-XGB_holdout-aileron fold 1 done
+SUP-XGB_holdout-aileron fold 2 done
+SUP-XGB_holdout-aileron fold 3 done
+SUP-XGB_holdout-aileron fold 4 done
+SUP-XGB_holdout-rudder fold 0 done
+SUP-XGB_holdout-rudder fold 1 done
+SUP-XGB_holdout-rudder fold 2 done
+SUP-XGB_holdout-rudder fold 3 done
+SUP-XGB_holdout-rudder fold 4 done
+SUP-XGB_holdout-elevator fold 0 done
+SUP-XGB_holdout-elevator fold 1 done
+SUP-XGB_holdout-elevator fold 2 done
+SUP-XGB_holdout-elevator fold 3 done
+SUP-XGB_holdout-elevator fold 4 done
+ALL_DONE

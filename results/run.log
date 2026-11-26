@@ -1,0 +1,211 @@
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.016640424728393555, 'score_s': 0.2823455333709717, 'n_feat': 49, 'k': 18}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.013804435729980469, 'score_s': 0.07558894157409668, 'n_feat': 49, 'k': 18}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.03558802604675293, 'score_s': 0.04613137245178223, 'n_feat': 49, 'k': 18}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.05099177360534668, 'score_s': 0.22849273681640625, 'n_feat': 49, 'k': 19}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.058161258697509766, 'score_s': 0.10155463218688965, 'n_feat': 49, 'k': 18}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 11s, {'fold': 0, 'fit_s': 10.592986583709717, 'score_s': 0.24342703819274902, 'n_feat': 49, 'k': 18, 'sparsity': 0.35147392290249435}
+  [SparsePCA] fold 1: fit 3s, {'fold': 1, 'fit_s': 2.9481050968170166, 'score_s': 0.14618682861328125, 'n_feat': 49, 'k': 18, 'sparsity': 0.4013605442176871}
+  [SparsePCA] fold 2: fit 3s, {'fold': 2, 'fit_s': 3.0980582237243652, 'score_s': 0.1060330867767334, 'n_feat': 49, 'k': 18, 'sparsity': 0.41496598639455784}
+  [SparsePCA] fold 3: fit 3s, {'fold': 3, 'fit_s': 2.60636043548584, 'score_s': 0.4207634925842285, 'n_feat': 49, 'k': 19, 'sparsity': 0.4221267454350161}
+  [SparsePCA] fold 4: fit 3s, {'fold': 4, 'fit_s': 3.1182398796081543, 'score_s': 0.5171191692352295, 'n_feat': 49, 'k': 18, 'sparsity': 0.3764172335600907}
+==> KernelPCA
+  [KernelPCA] fold 0: fit 3s, {'fold': 0, 'fit_s': 3.412963628768921, 'score_s': 2.472443103790283, 'n_feat': 49, 'k': 18}
+  [KernelPCA] fold 1: fit 2s, {'fold': 1, 'fit_s': 1.895186185836792, 'score_s': 1.850797176361084, 'n_feat': 49, 'k': 18}
+  [KernelPCA] fold 2: fit 2s, {'fold': 2, 'fit_s': 1.9523649215698242, 'score_s': 8.813692092895508, 'n_feat': 49, 'k': 18}
+  [KernelPCA] fold 3: fit 24s, {'fold': 3, 'fit_s': 24.203835487365723, 'score_s': 1.7103102207183838, 'n_feat': 49, 'k': 19}
+  [KernelPCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 1.6270756721496582, 'score_s': 1.7237884998321533, 'n_feat': 49, 'k': 18}
+==> NLPCA-AE
+  [NLPCA-AE] fold 0: fit 9s, {'fold': 0, 'fit_s': 8.676538944244385, 'score_s': 0.04787158966064453, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.011639030612244899}
+  [NLPCA-AE] fold 1: fit 7s, {'fold': 1, 'fit_s': 6.831533908843994, 'score_s': 0.04347991943359375, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.012755102040816327}
+  [NLPCA-AE] fold 2: fit 6s, {'fold': 2, 'fit_s': 6.1556713581085205, 'score_s': 0.039910078048706055, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.011798469387755101}
+  [NLPCA-AE] fold 3: fit 5s, {'fold': 3, 'fit_s': 4.748204231262207, 'score_s': 0.04192686080932617, 'n_feat': 49, 'k': 19, 'epochs': 25, 'w_small_frac': 0.011639030612244899}
+  [NLPCA-AE] fold 4: fit 6s, {'fold': 4, 'fit_s': 6.257656574249268, 'score_s': 0.19038009643554688, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.013552295918367346}
+==> S-NLPCA
+  [S-NLPCA] fold 0: fit 7s, {'fold': 0, 'fit_s': 6.854616165161133, 'score_s': 0.042611122131347656, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.03045280612244898}
+  [S-NLPCA] fold 1: fit 8s, {'fold': 1, 'fit_s': 7.992372989654541, 'score_s': 0.025716066360473633, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.033482142857142856}
+  [S-NLPCA] fold 2: fit 7s, {'fold': 2, 'fit_s': 6.662172079086304, 'score_s': 0.032501220703125, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.03300382653061224}
+  [S-NLPCA] fold 3: fit 4s, {'fold': 3, 'fit_s': 4.390715599060059, 'score_s': 0.036327362060546875, 'n_feat': 49, 'k': 19, 'epochs': 26, 'w_small_frac': 0.03268494897959184}
+  [S-NLPCA] fold 4: fit 7s, {'fold': 4, 'fit_s': 6.854770183563232, 'score_s': 0.03366565704345703, 'n_feat': 49, 'k': 18, 'epochs': 40, 'w_small_frac': 0.032525510204081634}
+==> PCA-AAE
+  [PCA-AAE] fold 0: fit 13s, {'fold': 0, 'fit_s': 12.938305139541626, 'score_s': 0.36260485649108887, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [PCA-AAE] fold 1: fit 13s, {'fold': 1, 'fit_s': 12.826341152191162, 'score_s': 0.03614950180053711, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [PCA-AAE] fold 2: fit 13s, {'fold': 2, 'fit_s': 13.310516357421875, 'score_s': 0.026781558990478516, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [PCA-AAE] fold 3: fit 10s, {'fold': 3, 'fit_s': 10.312799215316772, 'score_s': 0.03513646125793457, 'n_feat': 49, 'k': 19, 'epochs': 35}
+  [PCA-AAE] fold 4: fit 15s, {'fold': 4, 'fit_s': 15.214188575744629, 'score_s': 0.0315709114074707, 'n_feat': 49, 'k': 18, 'epochs': 40}
+==> GRU-Forecast
+  [GRU-Forecast] fold 0: fit 7s, {'fold': 0, 'fit_s': 7.295879125595093, 'score_s': 0.28284311294555664, 'n_feat': 49, 'k': 49, 'epochs': 26}
+  [GRU-Forecast] fold 1: fit 10s, {'fold': 1, 'fit_s': 10.404887676239014, 'score_s': 0.05488419532775879, 'n_feat': 49, 'k': 49, 'epochs': 35}
+  [GRU-Forecast] fold 2: fit 9s, {'fold': 2, 'fit_s': 9.105920553207397, 'score_s': 0.06090235710144043, 'n_feat': 49, 'k': 49, 'epochs': 29}
+  [GRU-Forecast] fold 3: fit 9s, {'fold': 3, 'fit_s': 9.38454818725586, 'score_s': 0.04907822608947754, 'n_feat': 49, 'k': 49, 'epochs': 24}
+  [GRU-Forecast] fold 4: fit 9s, {'fold': 4, 'fit_s': 8.90505337715149, 'score_s': 0.07771539688110352, 'n_feat': 49, 'k': 49, 'epochs': 27}
+==> GRU-Forecast+PCA
+  [GRU-Forecast+PCA] fold 0: fit 9s, {'fold': 0, 'fit_s': 8.962233543395996, 'score_s': 0.06954574584960938, 'n_feat': 49, 'k': 18, 'epochs': 22}
+  [GRU-Forecast+PCA] fold 1: fit 8s, {'fold': 1, 'fit_s': 7.725358009338379, 'score_s': 0.3618886470794678, 'n_feat': 49, 'k': 18, 'epochs': 20}
+  [GRU-Forecast+PCA] fold 2: fit 9s, {'fold': 2, 'fit_s': 8.62164044380188, 'score_s': 0.05095243453979492, 'n_feat': 49, 'k': 18, 'epochs': 21}
+  [GRU-Forecast+PCA] fold 3: fit 7s, {'fold': 3, 'fit_s': 6.905147075653076, 'score_s': 0.05121302604675293, 'n_feat': 49, 'k': 19, 'epochs': 17}
+  [GRU-Forecast+PCA] fold 4: fit 15s, {'fold': 4, 'fit_s': 15.45986032485962, 'score_s': 0.1577749252319336, 'n_feat': 49, 'k': 18, 'epochs': 23}
+==> LSTM-AE
+  [LSTM-AE] fold 0: fit 29s, {'fold': 0, 'fit_s': 29.486830949783325, 'score_s': 0.1063694953918457, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [LSTM-AE] fold 1: fit 33s, {'fold': 1, 'fit_s': 32.83331370353699, 'score_s': 0.3342428207397461, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [LSTM-AE] fold 2: fit 39s, {'fold': 2, 'fit_s': 38.853962898254395, 'score_s': 0.09296751022338867, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [LSTM-AE] fold 3: fit 37s, {'fold': 3, 'fit_s': 36.79727029800415, 'score_s': 0.06489062309265137, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [LSTM-AE] fold 4: fit 16s, {'fold': 4, 'fit_s': 16.229370832443237, 'score_s': 0.0543212890625, 'n_feat': 49, 'k': 49, 'epochs': 40}
+==> LSTM-AE+PCA
+  [LSTM-AE+PCA] fold 0: fit 14s, {'fold': 0, 'fit_s': 14.452821731567383, 'score_s': 0.6087460517883301, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [LSTM-AE+PCA] fold 1: fit 18s, {'fold': 1, 'fit_s': 18.10876488685608, 'score_s': 0.0644674301147461, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [LSTM-AE+PCA] fold 2: fit 16s, {'fold': 2, 'fit_s': 16.44676947593689, 'score_s': 0.045068979263305664, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [LSTM-AE+PCA] fold 3: fit 18s, {'fold': 3, 'fit_s': 18.404955625534058, 'score_s': 0.05792355537414551, 'n_feat': 49, 'k': 19, 'epochs': 40}
+  [LSTM-AE+PCA] fold 4: fit 20s, {'fold': 4, 'fit_s': 19.85593271255493, 'score_s': 0.33777308464050293, 'n_feat': 49, 'k': 18, 'epochs': 40}
+==> USAD
+  [USAD] fold 0: fit 75s, {'fold': 0, 'fit_s': 75.28936290740967, 'score_s': 0.1466965675354004, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [USAD] fold 1: fit 91s, {'fold': 1, 'fit_s': 91.18508505821228, 'score_s': 0.036391258239746094, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [USAD] fold 2: fit 85s, {'fold': 2, 'fit_s': 84.89009356498718, 'score_s': 0.14817452430725098, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [USAD] fold 3: fit 74s, {'fold': 3, 'fit_s': 74.17980647087097, 'score_s': 0.2064042091369629, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [USAD] fold 4: fit 77s, {'fold': 4, 'fit_s': 76.9391040802002, 'score_s': 0.08785367012023926, 'n_feat': 49, 'k': 49, 'epochs': 40}
+==> USAD+PCA
+  [USAD+PCA] fold 0: fit 59s, {'fold': 0, 'fit_s': 58.577513456344604, 'score_s': 0.3657965660095215, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [USAD+PCA] fold 1: fit 63s, {'fold': 1, 'fit_s': 62.730796098709106, 'score_s': 0.186570405960083, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [USAD+PCA] fold 2: fit 30s, {'fold': 2, 'fit_s': 29.746545791625977, 'score_s': 0.06745553016662598, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [USAD+PCA] fold 3: fit 22s, {'fold': 3, 'fit_s': 21.80200457572937, 'score_s': 0.038570404052734375, 'n_feat': 49, 'k': 19, 'epochs': 40}
+  [USAD+PCA] fold 4: fit 18s, {'fold': 4, 'fit_s': 18.096497058868408, 'score_s': 0.03833174705505371, 'n_feat': 49, 'k': 18, 'epochs': 40}
+==> MTAD-GAT
+  [MTAD-GAT] fold 0: fit 80s, {'fold': 0, 'fit_s': 80.03696465492249, 'score_s': 0.40397143363952637, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [MTAD-GAT] fold 1: fit 86s, {'fold': 1, 'fit_s': 86.4927134513855, 'score_s': 0.32513976097106934, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [MTAD-GAT] fold 2: fit 89s, {'fold': 2, 'fit_s': 88.60193133354187, 'score_s': 0.30954694747924805, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [MTAD-GAT] fold 3: fit 92s, {'fold': 3, 'fit_s': 92.3446877002716, 'score_s': 0.4031851291656494, 'n_feat': 49, 'k': 49, 'epochs': 40}
+  [MTAD-GAT] fold 4: fit 88s, {'fold': 4, 'fit_s': 88.06183910369873, 'score_s': 0.5006470680236816, 'n_feat': 49, 'k': 49, 'epochs': 40}
+==> MTAD-GAT+PCA
+  [MTAD-GAT+PCA] fold 0: fit 34s, {'fold': 0, 'fit_s': 34.15027451515198, 'score_s': 0.5121746063232422, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 1: fit 36s, {'fold': 1, 'fit_s': 36.370872497558594, 'score_s': 0.38783836364746094, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 2: fit 37s, {'fold': 2, 'fit_s': 36.74933624267578, 'score_s': 0.4526546001434326, 'n_feat': 49, 'k': 18, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 3: fit 38s, {'fold': 3, 'fit_s': 38.26937556266785, 'score_s': 0.1874234676361084, 'n_feat': 49, 'k': 19, 'epochs': 40}
+  [MTAD-GAT+PCA] fold 4: fit 36s, {'fold': 4, 'fit_s': 36.454256534576416, 'score_s': 0.4725937843322754, 'n_feat': 49, 'k': 18, 'epochs': 40}
+==> GDN
+  [GDN] fold 0: fit 38s, {'fold': 0, 'fit_s': 37.810997009277344, 'score_s': 0.6759252548217773, 'n_feat': 49, 'k': 49, 'epochs': 24}
+  [GDN] fold 1: fit 31s, {'fold': 1, 'fit_s': 30.63959050178528, 'score_s': 0.6180198192596436, 'n_feat': 49, 'k': 49, 'epochs': 20}
+  [GDN] fold 2: fit 24s, {'fold': 2, 'fit_s': 23.78269934654236, 'score_s': 0.24534940719604492, 'n_feat': 49, 'k': 49, 'epochs': 15}
+  [GDN] fold 3: fit 42s, {'fold': 3, 'fit_s': 41.87268686294556, 'score_s': 0.24587154388427734, 'n_feat': 49, 'k': 49, 'epochs': 28}
+  [GDN] fold 4: fit 45s, {'fold': 4, 'fit_s': 44.65117049217224, 'score_s': 0.6140329837799072, 'n_feat': 49, 'k': 49, 'epochs': 30}
+==> GDN+PCA
+  [GDN+PCA] fold 0: fit 32s, {'fold': 0, 'fit_s': 32.30902290344238, 'score_s': 0.6712377071380615, 'n_feat': 49, 'k': 18, 'epochs': 27}
+  [GDN+PCA] fold 1: fit 20s, {'fold': 1, 'fit_s': 19.695377588272095, 'score_s': 0.5269393920898438, 'n_feat': 49, 'k': 18, 'epochs': 17}
+  [GDN+PCA] fold 2: fit 19s, {'fold': 2, 'fit_s': 19.361043214797974, 'score_s': 0.2803659439086914, 'n_feat': 49, 'k': 18, 'epochs': 17}
+  [GDN+PCA] fold 3: fit 11s, {'fold': 3, 'fit_s': 10.742541313171387, 'score_s': 0.4887375831604004, 'n_feat': 49, 'k': 19, 'epochs': 11}
+  [GDN+PCA] fold 4: fit 16s, {'fold': 4, 'fit_s': 16.111040353775024, 'score_s': 0.6639320850372314, 'n_feat': 49, 'k': 18, 'epochs': 16}
+==> VQRAE
+  [VQRAE] fold 0: fit 54s, {'fold': 0, 'fit_s': 54.463000535964966, 'score_s': 0.18148040771484375, 'n_feat': 49, 'k': 49, 'epochs': 20}
+  [VQRAE] fold 1: fit 60s, {'fold': 1, 'fit_s': 60.3297758102417, 'score_s': 0.6569836139678955, 'n_feat': 49, 'k': 49, 'epochs': 20}
+  [VQRAE] fold 2: fit 66s, {'fold': 2, 'fit_s': 66.02397656440735, 'score_s': 0.12963223457336426, 'n_feat': 49, 'k': 49, 'epochs': 21}
+  [VQRAE] fold 3: fit 70s, {'fold': 3, 'fit_s': 69.66572499275208, 'score_s': 0.11093473434448242, 'n_feat': 49, 'k': 49, 'epochs': 22}
+  [VQRAE] fold 4: fit 54s, {'fold': 4, 'fit_s': 53.63442873954773, 'score_s': 0.5298793315887451, 'n_feat': 49, 'k': 49, 'epochs': 18}
+==> VQRAE+PCA
+  [VQRAE+PCA] fold 0: fit 34s, {'fold': 0, 'fit_s': 34.13391470909119, 'score_s': 0.504831075668335, 'n_feat': 49, 'k': 18, 'epochs': 12}
+  [VQRAE+PCA] fold 1: fit 41s, {'fold': 1, 'fit_s': 40.835896253585815, 'score_s': 0.4648456573486328, 'n_feat': 49, 'k': 18, 'epochs': 14}
+  [VQRAE+PCA] fold 2: fit 34s, {'fold': 2, 'fit_s': 33.6301486492157, 'score_s': 0.13171792030334473, 'n_feat': 49, 'k': 18, 'epochs': 11}
+  [VQRAE+PCA] fold 3: fit 43s, {'fold': 3, 'fit_s': 42.67102360725403, 'score_s': 0.40401411056518555, 'n_feat': 49, 'k': 19, 'epochs': 14}
+  [VQRAE+PCA] fold 4: fit 45s, {'fold': 4, 'fit_s': 45.271376848220825, 'score_s': 0.5496397018432617, 'n_feat': 49, 'k': 18, 'epochs': 15}
+==> TranAD
+  [TranAD] fold 0: fit 27s, {'fold': 0, 'fit_s': 26.777860403060913, 'score_s': 0.1082911491394043, 'n_feat': 49, 'k': 49, 'epochs': 15}
+  [TranAD] fold 1: fit 24s, {'fold': 1, 'fit_s': 24.082422018051147, 'score_s': 0.10565876960754395, 'n_feat': 49, 'k': 49, 'epochs': 15}
+  [TranAD] fold 2: fit 27s, {'fold': 2, 'fit_s': 26.57638716697693, 'score_s': 0.08002638816833496, 'n_feat': 49, 'k': 49, 'epochs': 15}
+  [TranAD] fold 3: fit 30s, {'fold': 3, 'fit_s': 29.972004652023315, 'score_s': 0.0873117446899414, 'n_feat': 49, 'k': 49, 'epochs': 15}
+  [TranAD] fold 4: fit 32s, {'fold': 4, 'fit_s': 32.47818922996521, 'score_s': 0.09870529174804688, 'n_feat': 49, 'k': 49, 'epochs': 15}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 23s, {'fold': 0, 'fit_s': 23.485042095184326, 'score_s': 0.40755319595336914, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 23s, {'fold': 1, 'fit_s': 22.52091670036316, 'score_s': 0.32723069190979004, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 24s, {'fold': 2, 'fit_s': 24.259069681167603, 'score_s': 0.328122615814209, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 25s, {'fold': 3, 'fit_s': 25.37264919281006, 'score_s': 0.07957625389099121, 'n_feat': 49, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 24s, {'fold': 4, 'fit_s': 24.441725969314575, 'score_s': 0.3707089424133301, 'n_feat': 49, 'k': 18, 'epochs': 15}
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.03723478317260742, 'score_s': 0.04913640022277832, 'n_feat': 124, 'k': 32}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.09051966667175293, 'score_s': 0.12926459312438965, 'n_feat': 127, 'k': 31}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.12090349197387695, 'score_s': 0.06733894348144531, 'n_feat': 125, 'k': 31}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.11546087265014648, 'score_s': 0.029218196868896484, 'n_feat': 127, 'k': 32}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.17253589630126953, 'score_s': 0.05648183822631836, 'n_feat': 125, 'k': 30}
+==> GRU-Forecast
+  [GRU-Forecast] fold 0: fit 10s, {'fold': 0, 'fit_s': 10.111908435821533, 'score_s': 0.08023190498352051, 'n_feat': 124, 'k': 124, 'epochs': 29}
+  [GRU-Forecast] fold 1: fit 11s, {'fold': 1, 'fit_s': 11.16209626197815, 'score_s': 0.06487298011779785, 'n_feat': 127, 'k': 127, 'epochs': 37}
+  [GRU-Forecast] fold 2: fit 3s, {'fold': 2, 'fit_s': 3.3618640899658203, 'score_s': 0.27186036109924316, 'n_feat': 125, 'k': 125, 'epochs': 10}
+  [GRU-Forecast] fold 3: fit 6s, {'fold': 3, 'fit_s': 5.769765138626099, 'score_s': 0.057355642318725586, 'n_feat': 127, 'k': 127, 'epochs': 19}
+  [GRU-Forecast] fold 4: fit 8s, {'fold': 4, 'fit_s': 7.57880163192749, 'score_s': 0.1025846004486084, 'n_feat': 125, 'k': 125, 'epochs': 29}
+==> GRU-Forecast+PCA
+  [GRU-Forecast+PCA] fold 0: fit 5s, {'fold': 0, 'fit_s': 5.489777565002441, 'score_s': 0.3644998073577881, 'n_feat': 124, 'k': 32, 'epochs': 18}
+  [GRU-Forecast+PCA] fold 1: fit 7s, {'fold': 1, 'fit_s': 7.444542169570923, 'score_s': 0.07981562614440918, 'n_feat': 127, 'k': 31, 'epochs': 21}
+  [GRU-Forecast+PCA] fold 2: fit 6s, {'fold': 2, 'fit_s': 6.103956460952759, 'score_s': 0.08727216720581055, 'n_feat': 125, 'k': 31, 'epochs': 19}
+  [GRU-Forecast+PCA] fold 3: fit 6s, {'fold': 3, 'fit_s': 6.028254508972168, 'score_s': 0.08076024055480957, 'n_feat': 127, 'k': 32, 'epochs': 17}
+  [GRU-Forecast+PCA] fold 4: fit 6s, {'fold': 4, 'fit_s': 5.952748537063599, 'score_s': 0.38361406326293945, 'n_feat': 125, 'k': 30, 'epochs': 18}
+==> GDN
+  [GDN] fold 0: fit 66s, {'fold': 0, 'fit_s': 66.47593808174133, 'score_s': 0.9399607181549072, 'n_feat': 124, 'k': 124, 'epochs': 26}
+  [GDN] fold 1: fit 27s, {'fold': 1, 'fit_s': 27.400829076766968, 'score_s': 0.6723043918609619, 'n_feat': 127, 'k': 127, 'epochs': 10}
+  [GDN] fold 2: fit 58s, {'fold': 2, 'fit_s': 57.725239276885986, 'score_s': 0.38976025581359863, 'n_feat': 125, 'k': 125, 'epochs': 19}
+  [GDN] fold 3: fit 60s, {'fold': 3, 'fit_s': 59.51545310020447, 'score_s': 0.37838244438171387, 'n_feat': 127, 'k': 127, 'epochs': 20}
+  [GDN] fold 4: fit 28s, {'fold': 4, 'fit_s': 28.280819416046143, 'score_s': 0.6630520820617676, 'n_feat': 125, 'k': 125, 'epochs': 10}
+==> MTAD-GAT
+  [MTAD-GAT] fold 0: fit 231s, {'fold': 0, 'fit_s': 230.87991952896118, 'score_s': 2.080251932144165, 'n_feat': 124, 'k': 124, 'epochs': 29}
+Traceback (most recent call last):
+  File "./bench.py", line 781, in <module>
+    run_method(nm, fl, folds, p)
+  File "./bench.py", line 723, in run_method
+    meth.fit(Ztr, Zva)
+  File "./bench.py", line 348, in fit
+    ep = self.train(Xtr, Xva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "./bench.py", line 363, in train
+    return fit_torch(self.m, self.loss, Xtr, Xva)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./bench.py", line 150, in fit_torch
+    vl = np.mean([loss_fn(model, Xva_t[i:i + 1024], ep).item() for i in range(0, len(Xva_t), 1024)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./bench.py", line 514, in loss
+    p, r = m(x[:, :-1])
+           ^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./repos/mtad-gat-pytorch/mtad_gat.py", line 68, in forward
+    h_feat = self.feature_gat(x)
+             ^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./repos/mtad-gat-pytorch/modules.py", line 76, in forward
+    a_input = self.leakyrelu(self.lin(a_input))             # (b, k, k, embed_dim)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/modules/activation.py", line 828, in forward
+    return F.leaky_relu(input, self.negative_slope, self.inplace)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-env>/lib/python3.12/site-packages/torch/nn/functional.py", line 1902, in leaky_relu
+    result = torch._C._nn.leaky_relu(input, negative_slope)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 7.62 GiB of which 395.19 MiB is free. Including non-PyTorch memory, this process has 7.21 GiB memory in use. Of the allocated memory 5.00 GiB is allocated by PyTorch, and 2.05 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+FAILED MTAD-GAT CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 7.62 GiB of which 395.19 MiB is free. Including non-PyTorch memory, this process has 7.21 GiB memory in use. Of the allocated memory 5.00 GiB is allocated by PyTorch, and 2.05 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

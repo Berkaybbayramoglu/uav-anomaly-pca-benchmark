@@ -1,0 +1,533 @@
+<title>İHA Anomali Tespiti Karşılaştırması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f3; --panel:#ffffff; --ink:#15201c; --ink2:#46544e; --muted:#76827c; --rule:#dde2dd;
+  --accent:#1d5c86; --accent-soft:#e3edf4; --amber:#a96300; --amber-soft:#f8ecd9; --good:#2f7a4a;
+  --s1:#2a78d6; --s2:#eb6834; --grid:#e6eae6;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#111513; --panel:#181d1a; --ink:#edf1ee; --ink2:#b7c2bc; --muted:#8a958f; --rule:#2b332f;
+    --accent:#72b2df; --accent-soft:#1b2a35; --amber:#e2a54a; --amber-soft:#2e2414; --good:#6cc08a;
+    --s1:#3987e5; --s2:#d95926; --grid:#252c28;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111513; --panel:#181d1a; --ink:#edf1ee; --ink2:#b7c2bc; --muted:#8a958f; --rule:#2b332f;
+  --accent:#72b2df; --accent-soft:#1b2a35; --amber:#e2a54a; --amber-soft:#2e2414; --good:#6cc08a;
+  --s1:#3987e5; --s2:#d95926; --grid:#252c28;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-inline:16px;padding-block:0 64px}
+.wrap{max-width:980px;margin:0 auto}
+header.top{padding-block:40px 24px;border-bottom:1px solid var(--rule);display:grid;gap:10px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(32px,5vw,48px)/1.02 var(--display);letter-spacing:.005em;margin:0;text-wrap:balance}
+h2{font:600 28px/1.1 var(--display);margin:0 0 12px;text-wrap:balance}
+h3{font:600 19px/1.2 var(--display);margin:22px 0 8px;letter-spacing:.01em}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--ink2);max-width:72ch}
+section{padding-block:34px 8px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+.muted{color:var(--muted)}
+.code{font-family:var(--mono);font-size:12.5px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:18px}
+.verdict div{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.verdict b{display:block;font:600 13px/1.3 var(--mono);color:var(--accent);margin-bottom:4px;letter-spacing:.02em}
+.verdict p{margin:0;font-size:14.5px}
+ul,ol{margin:0 0 12px;padding-left:20px;max-width:72ch}
+li{margin-bottom:5px}
+.funnel{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:14px 0 6px}
+.funnel div{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:8px 12px;min-width:118px;flex:1}
+.funnel b{display:block;font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.funnel span{font-size:12.5px;color:var(--ink2)}
+.tbl{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:top}
+thead th{font:500 11.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);position:sticky;top:0}
+tbody th{font-weight:600}
+tr:last-child td,tr:last-child th{border-bottom:0}
+tr.best th,tr.best td{background:var(--accent-soft)}
+td.warn{color:var(--amber);font-weight:600}
+.note{font-size:13px;color:var(--muted);max-width:80ch}
+.callout{background:var(--amber-soft);border-left:3px solid var(--amber);padding:12px 14px;border-radius:0 6px 6px 0;margin:14px 0;max-width:80ch}
+.callout p{margin:0}
+.chart{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 14px 8px;margin:12px 0;position:relative}
+.chart h4{font:600 15px/1.2 var(--body);margin:0 0 2px}
+.chart .sub{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:4px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--mono);padding:6px 8px;border-radius:4px;white-space:nowrap;z-index:5}
+.arch{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto}
+.layers{display:grid;gap:8px;margin:12px 0}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.layer .k{font:600 13px/1.3 var(--mono);color:var(--accent)}
+.layer p{margin:0;font-size:14px}
+@media (max-width:560px){.layer{grid-template-columns:1fr;gap:4px}}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tag{display:inline-block;font:500 11px/1.4 var(--mono);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.tag.lit{background:var(--accent-soft);color:var(--accent)}
+.tag.dat{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.tag.own{background:var(--amber-soft);color:var(--amber)}
+table.dec td{white-space:normal;min-width:260px;max-width:560px;line-height:1.5}
+table.dec th[scope=row]{white-space:normal;min-width:180px;max-width:240px}
+td.good{color:var(--good);font-weight:600}
+tr.tot th,tr.tot td{font-weight:600;border-top:2px solid var(--rule)}
+figure.arch{margin:12px 0;color:var(--ink)}
+figure.arch svg{display:block;width:100%;min-width:780px;height:auto}
+figure.arch figcaption{font-size:13px;color:var(--muted);margin-top:8px;max-width:80ch}
+.svgmuted{fill:var(--ink2)}
+.tbl,.arch{scrollbar-color:var(--rule) transparent}
+.scrollhint{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}
+@media (max-width:820px){.scrollhint{display:block}}
+ol.refs{font-size:12.5px;line-height:1.5;max-width:none;padding-left:28px}
+ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">ALFA veri seti · 47 otonom uçuş · 5 katlı uçuş bazlı çapraz doğrulama · sürüm 2 · Kasım 2026</div>
+  <h1>İHA uçuş verisinde anomali tespiti, kök neden ve erken uyarı</h1>
+  <p class="lede">Literatürdeki PCA türevleri (PCA, Sparse PCA, Kernel PCA, NLPCA, S-NLPCA, PCA-AAE) ve derin zaman serisi dedektörleri (LSTM-AE, GRU, USAD, TranAD, MTAD-GAT, GDN, VQRAE) aynı veri, aynı bölme ve aynı metriklerle karşılaştırıldı. Derin modellerin beşi yazarların resmî GitHub kodlarıyla çalıştırıldı. Veri hazırlığındaki her kararın literatür dayanağı aşağıdaki tabloda verildi.</p>
+  <div class="verdict">
+    <div><b>Nihai model: XGBoost VEYA S-NLPCA</b><p>AUROC {{FIN_AUC}}. Motor arızaları {{FIN_ENG}} yakalandı. Hata durumuna giren uçuşlarda önceden uyarı oranı {{FIN_HAZ}} (medyan {{FIN_LEAD}} s önce).</p></div>
+    <div><b>Görülmemiş arızaya dayanıklılık</b><p>Bir arıza tipi eğitimden tamamen çıkarıldığında XGBoost tek başına {{HOLD_SUP}} arıza yakaladı, füzyon {{HOLD_ENS}}.</p></div>
+    <div><b>En büyük kazanç veri keşfinden</b><p>Bağlam sinyallerini ve donmuş sensörleri ayıklamak PCA-SPE'nin AUROC'unu {{ALL_AUC}}'dan {{PCA_AUC}}'e çıkardı. Motor tespiti 0/23'ten 14/23'e yükseldi. Denetimsiz en iyi yöntem S-NLPCA ({{SN_AUC}}).</p></div>
+  </div>
+  <p class="note">Sürüm 2: hava hızı sensörünün 47 uçuşun 34'ünde donmuş olduğu bulundu; bu sensör çıkarılıp her şey yeniden çalıştırıldı. Değişenler <a href="#degisiklikler">Sürüm 2'de neler değişti</a> bölümünde.</p>
+</header>
+
+<section id="gelisim">
+  <h2>Nereden nereye</h2>
+  <p>Aynı veri, aynı 5 katlı bölme ve aynı yanlış alarm bütçesiyle (47 uçuşta en fazla 2 yanlış alarmlı uçuş) her adımın katkısı:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Adım</th><th>AUROC</th><th>Motor arızası tespiti</th><th>Hata durumundan önce uyarı</th><th>İlk 5 s'de yakalama</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Başlangıç: tüm 124 sütun + PCA-SPE</th><td>0.69</td><td>0/23</td><td>1/26</td><td>%11</td></tr>
+      <tr><th scope="row">2. Veri keşfi: bağlam, sızıntı ve donmuş sensörler ayıklandı (PCA-SPE)</th><td>0.75</td><td>14/23 (11.9 s)</td><td>6/26</td><td>%17</td></tr>
+      <tr><th scope="row">3. En iyi denetimsiz model: S-NLPCA</th><td>0.80</td><td>15/23 (10.7 s)</td><td>7/26</td><td>%17</td></tr>
+      <tr><th scope="row">4. En iyi derin zaman serisi modeli: TranAD (resmî kod)</th><td>0.78</td><td>3/23 (14.7 s)</td><td>1/26</td><td>%8</td></tr>
+      <tr><th scope="row">5. Denetimli XGBoost katmanı</th><td>0.94</td><td>23/23 (0.9 s)</td><td>24/26</td><td>%78</td></tr>
+      <tr class="best"><th scope="row">6. Nihai: XGBoost VEYA S-NLPCA</th><td>0.92</td><td>23/23 (1.2 s)</td><td>25/26</td><td>%69</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Denetimsiz taraf:</strong> 0.69'dan 0.80'e çıktı. Kazancın çoğu veri keşfinden geldi, model değişikliğinin payı küçük.</li>
+    <li><strong>Denetimli katman:</strong> motor arızası tespitini 0/23'ten 23/23'e çıkardı, gecikmeyi 1 s'nin altına indirdi.</li>
+    <li><strong>Füzyon:</strong> bilinen arızalarda biraz hız kaybı var (ilk 5 s'de yakalama %78 → %69). Karşılığında görülmemiş arıza tiplerinde yakalanan arıza 14/36'dan 25/36'ya çıktı ve hata durumundan önce uyarı 25/26'ya yükseldi.</li>
+    <li><strong>En iyi sonuç verenler:</strong> etiketli veri varsa XGBoost, yoksa S-NLPCA ve NLPCA-AE (0.79–0.80). Kök neden açıklaması önemliyse Sparse PCA (arıza tipi doğruluğu %89).</li>
+  </ul>
+</section>
+
+<section id="degisiklikler">
+  <h2>Sürüm 2'de neler değişti</h2>
+  <p>Bağlam sinyallerini ICC ile kontrol ederken bir veri kalitesi sorunu ortaya çıktı: <strong>hava hızı sensörü 47 uçuşun 34'ünde sürekli 0 değeri veriyor</strong> ve yalnızca Temmuz 2018 oturumlarında çalışıyor. Donmuş sensör taramasında iki sinyal daha bulundu: dikey hız hedefi 44/47, bir servo kanalı 45/47 uçuşta donmuş. Sürüm 1 bu sinyalleri içeriyordu ve "fizik türetilmiş" sinyaller de hava hızını kullandığı için yanlış hesaplanmıştı.</p>
+  <p>Düzeltmeler:</p>
+  <ul>
+    <li>Eğitim uçuşlarının yarısından fazlasında donmuş olan her sinyal otomatik olarak atılıyor.</li>
+    <li>Bozuk sensörden türeyen sinyaller (hava hızı hatası, dikey hız hatası) ve uçuşa özgü görev parametresi olan komut hava hızı çıkarıldı.</li>
+    <li>Fizik türetilmiş sinyallerde hız olarak GPS yer hızı kullanılıyor.</li>
+    <li>Tüm deneyler baştan çalıştırıldı. Sürüm 1 sonuçları <span class="code">results_v1/</span> klasöründe.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>AUROC · sürüm 1</th><th>AUROC · sürüm 2</th><th>Motor · sürüm 1</th><th>Motor · sürüm 2</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PCA-SPE</th><td>0.80</td><td class="warn">0.75</td><td>15/23 (9.2 s)</td><td>14/23 (11.9 s)</td></tr>
+      <tr><th scope="row">Sparse PCA</th><td>0.80</td><td class="warn">0.73</td><td>15/23 (8.9 s)</td><td>13/23 (11.9 s)</td></tr>
+      <tr><th scope="row">S-NLPCA</th><td>0.78</td><td class="good">0.80</td><td>11/23 (10.5 s)</td><td>15/23 (10.7 s)</td></tr>
+      <tr><th scope="row">NLPCA-AE</th><td>0.77</td><td class="good">0.79</td><td>11/23 (9.3 s)</td><td>15/23 (11.3 s)</td></tr>
+      <tr><th scope="row">TranAD</th><td>0.70</td><td class="good">0.78</td><td>4/23</td><td>3/23</td></tr>
+      <tr><th scope="row">TranAD+PCA</th><td>0.77</td><td>0.75</td><td>13/23</td><td>13/23</td></tr>
+      <tr><th scope="row">MTAD-GAT</th><td>0.74</td><td>0.75</td><td>11/23</td><td>14/23</td></tr>
+      <tr><th scope="row">XGBoost (denetimli)</th><td>0.94</td><td>0.94</td><td>23/23 (0.7 s)</td><td>23/23 (0.9 s)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Değişen sonuçlar:</p>
+  <ul>
+    <li><strong>PCA-SPE ve Sparse PCA düştü.</strong> Sürüm 1'deki skorun bir kısmı Temmuz oturumu ile diğer oturumlar arasındaki farktan geliyordu: hava hızı yalnızca bir oturumda değişiyor, diğerlerinde 0.</li>
+    <li><strong>Denetimsiz en iyi yöntem artık S-NLPCA.</strong> Nihai modelin denetimsiz katmanı Sparse PCA'dan S-NLPCA'ya değişti.</li>
+    <li><strong>PCA'yı derin modellere girdi yapmak</strong> sürüm 1'de karışık sonuç veriyordu. Sürüm 2'de çoğunlukla zarar veriyor; yalnızca USAD ve VQRAE biraz iyileşiyor.</li>
+    <li><strong>Fizik türetilmiş sinyallerin</strong> denetimli modele katkısı ortadan kalktı (0.94 → 0.93). Nihai modele alınmadı.</li>
+  </ul>
+  <p>Değişmeyen sonuçlar:</p>
+  <ul>
+    <li>Korelasyonlu sinyalleri budamak PCA'ya zarar veriyor (0.75 → 0.70).</li>
+    <li>Arızadan önce öncül sinyal yok.</li>
+    <li>Denetimli katman görmediği arıza tipinde zayıf kalıyor.</li>
+  </ul>
+  <p class="note">Bu düzeltme veri keşfinde donmuş sensör taramasının neden ilk adımlardan biri olması gerektiğini gösteriyor. Bu tarama artık indirgeme hunisinin bir parçası.</p>
+</section>
+
+<section id="nihai">
+  <h2>Nihai model</h2>
+  <figure class="arch">
+    <p class="scrollhint">Şema geniş; görmek için yana kaydırın →</p>
+    <svg viewBox="0 0 1000 480" role="img" aria-label="Nihai model: telemetri kürasyondan geçer, iki dala ayrılır; S-NLPCA ve XGBoost skorları kendi eşiklerine bölünüp maksimumu alınır, 1'i aşarsa alarm verilir; yalnız S-NLPCA tetiklerse olay etiketlenip XGBoost eğitimine geri beslenir.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"/></marker>
+      </defs>
+      <g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="currentColor">
+        <rect x="10" y="200" width="120" height="70" rx="5" fill="none" stroke="currentColor"/>
+        <text x="70" y="228" text-anchor="middle" font-weight="600">Telemetri</text>
+        <text x="70" y="246" text-anchor="middle" class="svgmuted">36 topic · 392 sütun</text>
+        <text x="70" y="262" text-anchor="middle" class="svgmuted">10 Hz hizalı</text>
+        <line x1="130" y1="235" x2="163" y2="235" stroke="currentColor" marker-end="url(#ar)"/>
+        <rect x="165" y="145" width="235" height="180" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="282" y="169" text-anchor="middle" font-weight="600" fill="var(--accent)">Katman 0 · Kürasyon</text>
+        <g font-size="11.5">
+        <text x="177" y="194">✕ sabit / kopya / donmuş sensör</text>
+        <text x="177" y="214">✕ bağlam: konum, yön, basınç…</text>
+        <text x="177" y="234">✕ pilot kumandası rc-in (sızıntı)</text>
+        <text x="177" y="254">+ takip hataları (komut − ölçüm)</text>
+        <text x="177" y="274">mod geçişi kırpma · z-skor</text>
+        </g>
+        <text x="282" y="306" text-anchor="middle" font-weight="600">→ 40 fiziksel sinyal</text>
+        <path d="M400,205 C425,205 420,100 440,100" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+        <path d="M400,265 C425,265 420,360 440,360" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+        <rect x="442" y="45" width="210" height="110" rx="5" fill="none" stroke="currentColor"/>
+        <text x="547" y="68" text-anchor="middle" font-weight="600">Katman 1 · S-NLPCA</text>
+        <g font-size="11.5" class="svgmuted" text-anchor="middle">
+        <text x="547" y="88">otokodlayıcı 40 → 15 → 40</text>
+        <text x="547" y="105">tanh · L1 seyreklik</text>
+        <text x="547" y="125">eğitim: yalnız normal uçuşlar</text>
+        <text x="547" y="142">→ bilinmeyen anomaliler</text>
+        </g>
+        <line x1="652" y1="100" x2="705" y2="100" stroke="currentColor" marker-end="url(#ar)"/>
+        <text x="678" y="92" text-anchor="middle" font-size="11" class="svgmuted">s₁ / eşik₁</text>
+        <rect x="442" y="300" width="210" height="125" rx="5" fill="none" stroke="currentColor"/>
+        <text x="547" y="323" text-anchor="middle" font-weight="600">Katman 2 · XGBoost</text>
+        <g font-size="11.5" class="svgmuted" text-anchor="middle">
+        <text x="547" y="343">ham + kayan pencere ist.</text>
+        <text x="547" y="360">+ PCA-SPE, IO-ARX artıkları</text>
+        <text x="547" y="377">~300 girdi · 400 ağaç</text>
+        <text x="547" y="397">eğitim: etiketli arızalar</text>
+        <text x="547" y="414">→ bilinen arıza tipleri</text>
+        </g>
+        <line x1="652" y1="360" x2="705" y2="360" stroke="currentColor" marker-end="url(#ar)"/>
+        <text x="678" y="352" text-anchor="middle" font-size="11" class="svgmuted">s₂ / eşik₂</text>
+        <path d="M707,100 C745,100 745,210 768,222" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+        <path d="M707,360 C745,360 745,260 768,250" fill="none" stroke="currentColor" marker-end="url(#ar)"/>
+        <rect x="770" y="200" width="100" height="70" rx="35" fill="none" stroke="var(--amber)" stroke-width="2"/>
+        <text x="820" y="230" text-anchor="middle" font-weight="600">max(s₁, s₂)</text>
+        <text x="820" y="248" text-anchor="middle" class="svgmuted">VEYA</text>
+        <line x1="870" y1="235" x2="898" y2="235" stroke="var(--amber)" stroke-width="2" marker-end="url(#ara)"/>
+        <rect x="900" y="210" width="90" height="50" rx="5" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="945" y="232" text-anchor="middle" font-weight="700" fill="var(--amber)">ALARM</text>
+        <text x="945" y="249" text-anchor="middle" font-size="11" fill="var(--amber)">&gt; 1 ise</text>
+        <line x1="547" y1="45" x2="547" y2="28" stroke="currentColor" stroke-dasharray="3 3"/>
+        <text x="547" y="20" text-anchor="middle" font-size="11.5">kök neden: sinyal başına yeniden yapılandırma hatası</text>
+        <line x1="652" y1="410" x2="700" y2="410" stroke="currentColor" stroke-dasharray="3 3"/>
+        <text x="705" y="414" font-size="11.5">kök neden: TreeSHAP</text>
+        <path d="M945,260 L945,462 L300,462 L300,400 Q300,385 315,385 L440,385" fill="none" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text x="622" y="455" text-anchor="middle" font-size="11.5">yalnız Katman 1 tetiklediyse: "yeni tip anomali" → etiketle → Katman 2'yi yeniden eğit</text>
+      </g>
+    </svg>
+    <figcaption>İki model paralel çalışır ve birbirini görmez. Her skor, en fazla 2 yanlış alarmlı uçuşa izin veren kendi eşiğine bölünür. Hangisi önce 1'i aşarsa alarm o anda verilir. Alarmı hangi katmanın verdiği de bilgi taşır.</figcaption>
+  </figure>
+
+  <h3>Bileşenler</h3>
+  <div class="layers">
+    <div class="layer"><span class="k">Katman 0</span><p>Her eğitim katında yalnızca eğitim uçuşlarıyla yapılır: sabit ve birebir kopya sütunlar ile eğitim uçuşlarının yarısından fazlasında donmuş sensörler atılır. Bağlam sinyalleri ve pilot kumandası çıkarılır. Roll ve pitch takip hataları eklenir. Her dizinin ilk 5 s'si ve normal dizilerin son 3 s'si kırpılır. Sonuç 40 sinyal, z-skorlu.</p></div>
+    <div class="layer"><span class="k">Katman 1</span><p><strong>S-NLPCA:</strong> Kramer (1991) nonlineer PCA'sı, yani tek gizli katmanlı (128, tanh) darboğazlı bir otokodlayıcı. Darboğaz boyutu PCA'nın %95 varyans bileşen sayısı (katlara göre 15–16). Gizil koda ve ilk katman ağırlıklarına L1 cezası eklenir. Yalnızca normal veriyle eğitilir. Skor: sinyal başına kare hata, doğrulama medyanı ve IQR ile normalize edilir, sinyaller üzerinden ortalanır, 1 s nedensel hareketli ortalamadan geçer.</p></div>
+    <div class="layer"><span class="k">Katman 2</span><p><strong>XGBoost</strong> (400 ağaç, derinlik 5, öğrenme oranı 0.05, sınıf dengesi ağırlıklı). Girdi: ham sinyaller, 1 s ortalama, 2 s standart sapma, 1 s değişim, PCA-SPE artık kareleri ve IO-ARX (komut → tepki) artıkları. Hedef: her 0.1 s'de "arıza var mı". Kök neden TreeSHAP ile sinyal bazında toplanır.</p></div>
+    <div class="layer"><span class="k">Karar</span><p>füzyon = max(s₁/eşik₁, s₂/eşik₂). Eşikler kabul edilebilir yanlış alarm oranına göre seçilir. Bu çalışmada 47 uçuşta en fazla 2 yanlış alarmlı uçuş kullanıldı.</p></div>
+  </div>
+
+  <h3>Performans</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>Tür</th><th>AUROC</th><th>AUPRC</th><th>≤5 s tespit</th><th>Medyan gecikme</th><th>Hata durumundan önce uyarı</th><th>Motor</th><th>Aileron</th><th>Rudder</th><th>Kök neden: arıza tipi doğruluğu</th><th>Kod</th></tr></thead>
+    <tbody>{{SUP_ROWS}}</tbody>
+  </table></div>
+  <p>Bilinen arızalarda füzyon, XGBoost'tan biraz daha yavaş: ilk 5 s'de yakalama oranı {{SUP_DET5}}'den {{FIN_DET5}}'a iniyor, çünkü aynı yanlış alarm bütçesi iki model arasında paylaşılıyor. Buna karşılık hata durumundan önce uyarıda füzyon daha iyi ({{FIN_HAZ}}). Asıl kazanç görülmemiş arızalarda:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Test edilen arıza</th><th>XGBoost, eğitimde görmüş</th><th>XGBoost, hiç görmemiş</th><th>S-NLPCA tek başına</th><th>Füzyon, XGBoost görmemiş</th></tr></thead>
+    <tbody>{{HOLD_ROWS}}</tbody>
+  </table></div>
+  <p class="note">Her satırda o arıza tipi eğitimden tamamen çıkarılıp yalnızca o tip ve normal uçuşlarla test edildi. S-NLPCA sütunu 47 uçuşluk ana deneyden. Aileron arızaları hâlâ zayıf nokta; bu arızaların çoğunda otopilot sapmayı birkaç saniye içinde telafi ediyor.</p>
+  <div class="grid2">
+    <div class="chart" id="c-tr1"><h4>S-NLPCA skoru</h4><p class="sub">Motor arızası, uçuş 2018-07-30-16-39-00_1</p><svg role="img" aria-label="S-NLPCA skor zaman serisi"></svg></div>
+    <div class="chart" id="c-tr2"><h4>XGBoost olasılığı</h4><p class="sub">Aynı uçuş</p><svg role="img" aria-label="XGBoost olasılık zaman serisi"></svg></div>
+  </div>
+  <p class="note">0 s arıza anı, kesikli kırmızı çizgi hata durumu (≥10 m irtifa kaybı, 9.2 s), yatay kesikli çizgi bütçe eşiği. Bu uçuşta S-NLPCA hata durumundan sonra (9.5 s), XGBoost 0.6 s'de alarm verdi. Füzyon 0.8 s'de, yani hata durumundan 8.4 s önce uyardı.</p>
+</section>
+
+<section>
+  <h2>Kararlar ve literatür dayanakları</h2>
+  <p>Etiketler: <span class="tag lit">Literatür</span> doğrudan yayına dayanıyor. <span class="tag dat">Literatür + veri</span> yayına dayanıyor ve bu çalışmanın deneyiyle doğrulandı. <span class="tag own">Tasarım kararı</span> literatürde doğrudan karşılığı yok; ilgili literatür ve gerekçe verildi. Köşeli parantezdeki numaralar sayfanın sonundaki kaynakçaya karşılık geliyor.</p>
+  <div class="tbl"><table class="dec">
+    <thead><tr><th>Karar</th><th>Dayanak</th><th>Tür</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Sabit ve birebir kopya sütunları atmak</th><td>Değişken seçiminde bilgi taşımayan değişkenlerin elenmesi [1]; korelasyon tabanlı fazlalık analizi [2].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Korelasyonlu sensörleri PCA'dan önce budamamak</th><td>PCA tabanlı izleme ve sensör doğrulama, korelasyonlu sensörler arasındaki analitik yedekliliği kullanır: arızalı sensör diğerlerinden yeniden yapılandırılarak bulunur [3][4]. Guyon & Elisseeff de korelasyonlu değişkenlerin gereksiz olmayabileceğini belirtir [1]. Deney: budama PCA-SPE'nin AUROC'unu {{PCA_AUC}}'ten 0.70'e düşürdü.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
+      <tr><th scope="row">Q (SPE) istatistiği ile skor</th><td>Kalıntı tabanlı kontrol limiti [5]; SPE/T² ile süreç izleme [4].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Bileşen sayısı: %95 kümülatif varyans</th><td>Kümülatif varyans kuralı [6]. Valle ve ark. bu kuralı öznel bulup yeniden yapılandırma hatası varyansı (VRE) ölçütünü önerir [7]; bu bir sınırlama olarak not edildi.</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Bağlam sinyallerini (konum, irtifa seviyesi, basınç, sıcaklık, manyetometre) ayırmak</th><td>Uçuş verisi anomali tespitinde uçuşlar faz veya bağlama göre hizalanıp karşılaştırılır [8][9][10][11]. Uçuşa özgü sinyalleri bulmak için sınıf içi korelasyon (ICC) kullanıldı [12][13]: konum, basınç, sıcaklık ve hedef koordinatlarında ICC ≈ 1. ICC'nin bu amaçla kullanımı literatürde bulunamadı. Deney: bu adım PCA-SPE'nin AUROC'unu {{ALL_AUC}}'dan {{PCA_AUC}}'e çıkardı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
+      <tr><th scope="row">Yöne bağlı sinyalleri (dünya çerçevesi hızlar, yön açısı, quaternion) çıkarmak</th><td>Dinamiğin gövde çerçevesinde ifade edilmesi uçuş mekaniğinin standardıdır [14][15]. Yön açısı ±180°'de sarmalanıp sahte sıçrama üretiyor. Bu sinyaller uçuş içinde sürekli değiştiği için ICC düşük; seçim ICC ile değil, çerçeve değişmezliği gerekçesiyle yapıldı.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
+      <tr><th scope="row">Donmuş sensörleri atmak (hava hızı 34/47 uçuşta 0)</th><td>PCA tabanlı sensör doğrulama literatürü donmuş ve kopuk sensörleri ayrı bir arıza sınıfı olarak ele alır [3]. Kural: eğitim uçuşlarının yarısından fazlasında donmuş sinyal atılır, ondan türeyen sinyaller de çıkarılır. %50 eşiği tasarım kararı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
+      <tr><th scope="row">Pilot kumandası (rc-in) ve mod kanallarını çıkarmak</th><td>Hedefi veya olay sonrası bilgiyi kodlayan özniteliklerden kaynaklanan sızıntı [16]. Güvenlik pilotu arızadan sonra müdahale ettiği için bu kanallar etiketi dolaylı olarak taşır.</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Takip hatası öznitelikleri (komut − ölçüm) ve IO-ARX artıkları</th><td>Analitik yedeklilik ve artık üretimi [17][18][19]. ALFA'da girdi-çıktı RLS modeliyle artık tabanlı tespit [20].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Enerji değişim hızı, koordineli dönüş hatası (phys_plus)</th><td>Toplam enerji ilkesi (TECS) [21]; enerji metrikleriyle uçuş verisinde anomali tespiti [22]; koordineli dönüş ilişkisi r = g·tanφ/V [14][15]. Deney: PCA-SPE'de ihmal edilebilir değişim (AUROC 0.746 → 0.753), XGBoost'ta küçük kayıp (0.940 → 0.934). Nihai modele alınmadı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
+      <tr><th scope="row">Mod geçişlerini kırpmak (ilk 5 s, son 3 s)</th><td>Çok modlu süreç izlemede modlar ve geçişler ayrı modellenir [23][24]; uçuş fazı tanıma [25]; mod değiştiren VAR modelleri [26]. Sabit bir kırpma süresi öneren kaynak bulunamadı. Süreler, normal uçuşlardaki en yüksek skorların ilk 2–3 s'de ve son anda çıkmasından seçildi.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
+      <tr><th scope="row">"Hata durumu" = ≥10 m irtifa kaybı</th><td>Kontrol kaybı (LOC) literatürü güvensiz durumu nicel zarflarla tanımlar [27][28]; bu zarflar irtifa değil, tutum ve aerodinamik temelli. Yayınlanmış bir İHA irtifa kaybı eşiği bulunamadı.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
+      <tr><th scope="row">Uçuş bazlı gruplu çapraz doğrulama</th><td>Yapısal bağımlılığı olan verilerde bloklu/gruplu doğrulama [29][30].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Point-adjust kullanmamak, olay bazlı ölçüm</th><td>Point-adjust skorları şişirir [31]; benchmark eleştirisi [32]; VUS [33]; olay bazlı değerlendirme [34]. "Sabit yanlış alarm bütçesinde gecikme" çerçevesi klasik değişim tespitindeki ortalama koşu uzunluğu fikrine yakın, ama bu tanım bu çalışmaya ait.</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Öncül testi (arızadan önceki 10 s)</th><td>Olumsuz olaylardan önceki öncüllerin aranması [35]; havacılıkta VAR tabanlı anomali tespiti [36].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Denetimli + yenilik dedektörü hibriti, VEYA füzyonu</th><td>Yenilik tespiti [37]; bilinen anomali etiketleriyle denetimsiz tespitin birleştirilmesi [38]; açık küme tanıma [39]; havacılıkta yarı denetimli açıklanabilir model [40]. UAV/havacılıkta VEYA füzyonu öneren bir kaynak bulunamadı; kural basitlik için seçildi.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
+      <tr><th scope="row">XGBoost, TreeSHAP, Sparse PCA</th><td>[41][42][43]; UAV uçuş verisinde seyrek alt uzayla anomali kaynağı bulma [44].</td><td><span class="tag lit">Literatür</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Veri seti</h2>
+  <p><strong>ALFA</strong> [45]: CMU, Carbon-Z sabit kanatlı İHA, 47 otonom uçuş. 10'u normal, 37'si arızalı (23 motor, 7 aileron, 4 rudder, 2 elevatör, 1 karma). Lisans CC0. Arızalar gerçek uçuşta oluşturulmuş ve arıza anı etiketli. Veri 36 ROS topic'inden geliyor ve çoğu sütun birbirinden türetilmiş; bu da "200+ türetilmiş parametre" senaryosuna yakın.</p>
+</section>
+
+<section>
+  <h2>Veri keşfi</h2>
+  <div class="funnel">
+    <div><b>392</b><span>ham sayısal sütun</span></div>
+    <div><b>131</b><span>sabit olmayan (261 sabit)</span></div>
+    <div><b>124</b><span>birebir kopyalar atıldı</span></div>
+    <div><b>77</b><span>|r| &gt; 0.99 grupları birleşince</span></div>
+    <div><b>40</b><span>fiziksel küme (bağlam, sızıntı, donmuş sensör ✕)</span></div>
+    <div><b>15–16</b><span>PCA bileşeni (%95 varyans)</span></div>
+  </div>
+  <h3>Bulgular</h3>
+  <ul>
+    <li><strong>Bağlam sinyalleri:</strong> 124 sütunun yaklaşık yarısı uçuştan uçuşa değişen ama arızayla ilgisiz bilgi. Örnekler: konum, irtifa seviyesi, basınç, sıcaklık, manyetometre, yön açısı.</li>
+    <li><strong>Donmuş sensörler:</strong> hava hızı sensörü 47 uçuşun 34'ünde 0 veriyor; yalnızca Temmuz 2018 oturumlarında çalışıyor. Dikey hız hedefi 44/47, bir servo kanalı 45/47 uçuşta donmuş. Bu sinyaller tutulursa oturum farkı arıza gibi görünür.</li>
+    <li><strong>Mod geçişleri:</strong> normal uçuşlardaki en yüksek skorların hepsi dizilerin ilk 2–3 s'sinde veya son anında çıkıyor; bunlar otonom moda giriş ve çıkış anları.</li>
+    <li><strong>Hata durumu zamanlaması:</strong> motor arızasından sonra ≥10 m irtifa kaybına 3.3–17 s içinde giriliyor (medyan ~7 s). 26 uçuş bu duruma giriyor.</li>
+    <li><strong>Öncül yok:</strong> arızadan önceki 10 s, tüm yöntemlerde normal uçuştan ayırt edilemiyor (AUROC 0.40–0.53). ALFA'da arızalar ani enjekte edildiği için bu beklenen bir sonuç.</li>
+  </ul>
+  <h3>Veri keşfi seçenekleri ve dedektörler</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Öznitelik kümesi</th><th>PCA-SPE AUROC</th><th>PCA-SPE motor tespiti</th><th>XGBoost AUROC</th><th>XGBoost ≤5 s tespit</th></tr></thead>
+    <tbody>{{FEAT_ROWS}}</tbody>
+  </table></div>
+  <p class="note">Naif kümede XGBoost çalıştırılmadı. Motor tespiti ≤2 yanlış alarmlı uçuş bütçesinde verildi. MTAD-GAT 124 sütunla 8 GB GPU'da bellek yetersizliğine düştü; özellik-dikkat katmanı sütun sayısının karesiyle büyüyor.</p>
+</section>
+
+<section>
+  <h2>Deney protokolü</h2>
+  <ul>
+    <li><strong>Bölme:</strong> uçuş bazında 5 kat, arıza tipleri katlara dengeli dağıtıldı [29].</li>
+    <li><strong>Eğitim:</strong> normal uçuşlar ve arızalı uçuşların arıza öncesi kısmı (t<sub>arıza</sub> − 1 s'ye kadar). Eğitim uçuşlarının %20'si doğrulama için ayrıldı.</li>
+    <li><strong>Ortak skor:</strong> her yöntem orijinal sinyal uzayında işaretli artık üretiyor. Sinyal başına hata, doğrulama medyanı ve IQR ile normalize edilip ortalanıyor; ardından 1 s nedensel hareketli ortalamadan geçiyor.</li>
+    <li><strong>Metrikler:</strong> nokta bazlı AUROC/AUPRC (point-adjust yok). Olay bazlı metrikler 47 uçuşta en fazla 2 yanlış alarmlı uçuş bütçesinde hesaplandı: ilk 5 s'de tespit oranı, medyan gecikme, hata durumundan önce uyarı.</li>
+    <li><strong>Kök neden:</strong> arızadan sonraki 5 s'deki sinyal başına hata vektöründen birini-dışarıda-bırak en yakın merkez ile arıza tipi sınıflaması.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Denetimsiz dedektörlerin karşılaştırması</h2>
+  <div class="chart" id="c-bars">
+    <h4>Nokta bazlı AUROC, fiziksel öznitelik kümesi</h4>
+    <p class="sub">0.5 şans seviyesi. Vurgulu çubuklar PCA ailesi. Üzerine gelince ilk 5 s'de tespit oranı görünür.</p>
+    <svg role="img" aria-label="Yöntemlere göre AUROC çubuk grafiği"></svg>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Yöntem</th><th>Tür</th><th>AUROC</th><th>AUPRC</th><th>≤5 s tespit</th><th>Medyan gecikme</th><th>Hata durumundan önce uyarı</th><th>Motor</th><th>Aileron</th><th>Rudder</th><th>Kök neden: arıza tipi doğruluğu</th><th>Kod</th></tr></thead>
+    <tbody>{{MAIN_ROWS}}</tbody>
+  </table></div>
+  <p>Nonlineer PCA (NLPCA-AE ve seyrek sürümü S-NLPCA) en iyi sonucu verdi, onu TranAD ({{TRANAD_AUC}}) izliyor. Tüm yöntemler denetimsiz tarafta dar bir aralıkta (0.57–0.80) ve hiçbiri motor arızasını ~10 s'den önce yakalayamıyor. Bu, doğru değerlendirildiğinde basit yöntemlerin yeni derin modellerle başa baş olduğu bulgusuyla uyumlu (Sarfraz ve ark., ICML 2024, "Quo Vadis, Unsupervised Time Series Anomaly Detection?"; Liu & Paparrizos, "The Elephant in the Room: Towards a Reliable Time-Series Anomaly Detection Benchmark", NeurIPS 2024 Datasets &amp; Benchmarks, TSB-AD). Bu iki kaynak ilk literatür taramasından; künyeleri DOI ile kontrol edilmedi.</p>
+  <ul>
+    <li><strong>S-NLPCA:</strong> "S-NLPCA" adıyla bir anomali makalesi bulunamadı; bulunan s-nlPCA'daki "s" simetri anlamında. Bu yüzden Kramer NLPCA'sına [46] L1 seyreklik eklenerek bu çalışmada uygulandı. Seyreklik sonucu belirgin değiştirmedi (NLPCA-AE ile aynı).</li>
+    <li><strong>PCA-AAE:</strong> makalenin (Ali & Almisbahi, Electronics 2025) kodu yok. Tarife göre uygulanan sürüm PCA-SPE'nin altında kaldı.</li>
+    <li><strong>VQRAE</strong> resmî koduyla çalıştı (QRNN çekirdeği yerine reponun saf PyTorch yolu), ama bu veride zayıf.</li>
+  </ul>
+  <h3>PCA, derin modellerin girdisi olarak</h3>
+  <div class="chart" id="c-dumb">
+    <h4>40 ham sinyal yerine 15–16 PCA bileşeniyle beslenen zamansal modeller</h4>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Ham sinyaller</span><span><i style="background:var(--s2)"></i>PCA girdisi</span></div>
+    <svg role="img" aria-label="Ham ve PCA girdili AUROC karşılaştırması"></svg>
+  </div>
+  <p>Düzeltilmiş veride PCA girdisi yalnızca USAD ve VQRAE'yi biraz iyileştirdi. TranAD, LSTM-AE ve MTAD-GAT'ı kötüleştirdi. Sparse PCA girdisi de (TranAD+SPCA 0.74, GRU+SPCA 0.73) PCA ile aynı seviyede kaldı. 40 sinyallik bu ölçekte boyut indirgeme, derin modellere girdi olarak kazanç sağlamıyor. 200+ parametrede ise bellek ve hız için gerekli olabilir.</p>
+</section>
+
+<section>
+  <h2>Kök neden</h2>
+  <p>Her arıza tipinde en sık ilk-4'e giren sinyaller (parantez içinde kaç uçuşta girdiği):</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Arıza</th><th>S-NLPCA</th><th>Sparse PCA</th><th>XGBoost (TreeSHAP)</th></tr></thead>
+    <tbody>{{RCA_ROWS}}</tbody>
+  </table></div>
+  <p>Motor arızasında üç yöntem de aynı zinciri buluyor: motor duruyor, otopilot gaz komutunu (<span class="code">vfr_hud/throttle</span>, gaz servo kanalı) artırıyor ama uçak hızlanmıyor ve irtifa hatası büyüyor. Kontrol yüzeyi arızalarında atıf servo kanallarına ve takip hatalarına gidiyor. Kök neden isabetinde Sparse PCA (%89) S-NLPCA'dan (%83) iyi; açıklama ön plandaysa Katman 1'e Sparse PCA eklenebilir.</p>
+</section>
+
+<section>
+  <h2>Kendi veriniz için</h2>
+  <ol>
+    <li>İndirgeme hunisini çalıştırın (<span class="code">eda.py</span>) ve donmuş sensör taramasını yapın. Her sütun için uçuş başına standart sapmaya bakın.</li>
+    <li>Sütunları "dinamik / komut / bağlam / türetilmiş" olarak sınıflandırın. ICC (<span class="code">icc_context.py</span>) uçuş düzeyindeki bağlamı otomatik bulur; yöne bağlı sinyaller için alan bilgisi gerekir.</li>
+    <li>Öncül testini yapın. Arızadan önceki pencerede sinyal varsa gerçek "10 s önceden tahmin" mümkün; yoksa hedef "hata durumundan önce uyarı" olmalı.</li>
+    <li>Yükleyiciyi değiştirip <span class="code">bench.py</span>, <span class="code">supervised.py</span> ve <span class="code">evaluate.py</span>'yi aynen çalıştırın. Görülmemiş arıza testini mutlaka yapın.</li>
+    <li>Uçuş fazı etiketiniz varsa normal davranışı faza göre modelleyin [23][25]; mod geçişi kırpmasının yerini bu almalı.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Sınırlamalar</h2>
+  <ul>
+    <li>Küçük veri: 37 arızalı uçuş, bazı tiplerde 2–7 örnek. Tek tohum ve 5 kat kullanıldı. ±0.03 AUROC farklarını anlamlı saymayın.</li>
+    <li>Hiperparametreler resmî repoların varsayılanları; yöntem başına ayar yapılmadı.</li>
+    <li>GDN (PyG ≥2) ve TranAD (torch ≥2) için tek satırlık uyumluluk yamaları yapıldı. VQRAE'de cupy çekirdeği yerine reponun saf PyTorch yolu kullanıldı. PCA-AAE ve S-NLPCA bu çalışmada uygulandı.</li>
+    <li>Bütçe bazlı olay metrikleri test etiketleriyle seçilen bir işletim noktasıdır, dağıtım performansı değildir. Doğrulama eşiğiyle elde edilen değerler <span class="code">results/phys/summary.csv</span> dosyasında.</li>
+    <li>Hava hızı sensörü çıkarıldığı için motor arızasının en doğrudan fiziksel belirtisi kullanılmadı. Gerçek sistemde sensör çalışıyorsa motor arızası daha erken yakalanabilir.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Kaynakça</h2>
+  <p class="note">Kaynak 1–45 künyeleri DOI kaydından (Crossref) veya yayıncı sayfasından kontrol edildi; tam metinler okunmadı. 46 numaralı kaynak DOI ile kontrol edilmedi; aşağıdaki yöntem kaynakları ilk literatür taramasında GitHub depoları üzerinden doğrulandı.</p>
+  <ol class="refs">
+    <li>Guyon, I., Elisseeff, A. (2003). An Introduction to Variable and Feature Selection. <em>JMLR</em> 3:1157–1182. jmlr.org/papers/v3/guyon03a.html</li>
+    <li>Hall, M. A. (1999). Correlation-based Feature Selection for Machine Learning. Doktora tezi, Univ. of Waikato.</li>
+    <li>Dunia, R., Qin, S. J., Edgar, T. F., McAvoy, T. J. (1996). Identification of faulty sensors using principal component analysis. <em>AIChE J.</em> 42(10):2797–2812. doi:10.1002/aic.690421011</li>
+    <li>Qin, S. J. (2003). Statistical process monitoring: basics and beyond. <em>J. Chemometrics</em> 17(8–9):480–502. doi:10.1002/cem.800</li>
+    <li>Jackson, J. E., Mudholkar, G. S. (1979). Control Procedures for Residuals Associated With Principal Component Analysis. <em>Technometrics</em> 21(3):341–349. doi:10.1080/00401706.1979.10489779</li>
+    <li>Jolliffe, I. T. (2002). <em>Principal Component Analysis</em>, 2. baskı. Springer. doi:10.1007/b98835</li>
+    <li>Valle, S., Li, W., Qin, S. J. (1999). Selection of the Number of Principal Components. <em>Ind. Eng. Chem. Res.</em> 38(11):4389–4401. doi:10.1021/ie990110i</li>
+    <li>Li, L., Das, S., Hansman, R. J., Palacios, R., Srivastava, A. N. (2015). Analysis of Flight Data Using Clustering Techniques for Detecting Abnormal Operations. <em>J. Aerosp. Inf. Syst.</em> 12(9):587–598. doi:10.2514/1.I010329</li>
+    <li>Das, S., Matthews, B. L., Srivastava, A. N., Oza, N. C. (2010). Multiple kernel learning for heterogeneous anomaly detection. <em>KDD '10</em>, 47–56. doi:10.1145/1835804.1835813</li>
+    <li>Basora, L., Olive, X., Dubot, T. (2019). Recent Advances in Anomaly Detection Methods Applied to Aviation. <em>Aerospace</em> 6(11):117. doi:10.3390/aerospace6110117</li>
+    <li>Matthews, B. ve ark. (2013). Discovering Anomalous Aviation Safety Events Using Scalable Data Mining Algorithms. <em>J. Aerosp. Inf. Syst.</em> 10(10):467–475. doi:10.2514/1.I010080</li>
+    <li>Shrout, P. E., Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. <em>Psychol. Bull.</em> 86(2):420–428. doi:10.1037/0033-2909.86.2.420</li>
+    <li>Koo, T. K., Li, M. Y. (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients. <em>J. Chiropr. Med.</em> 15(2):155–163. doi:10.1016/j.jcm.2016.02.012</li>
+    <li>Beard, R. W., McLain, T. W. (2012). <em>Small Unmanned Aircraft: Theory and Practice</em>. Princeton Univ. Press. doi:10.1515/9781400840601</li>
+    <li>Stevens, B. L., Lewis, F. L., Johnson, E. N. (2015). <em>Aircraft Control and Simulation</em>, 3. baskı. Wiley. doi:10.1002/9781119174882</li>
+    <li>Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. <em>ACM TKDD</em> 6(4):15. doi:10.1145/2382577.2382579</li>
+    <li>Chow, E. Y., Willsky, A. S. (1984). Analytical redundancy and the design of robust failure detection systems. <em>IEEE TAC</em> 29(7):603–614. doi:10.1109/TAC.1984.1103593</li>
+    <li>Frank, P. M. (1990). Fault diagnosis in dynamic systems using analytical and knowledge-based redundancy. <em>Automatica</em> 26(3):459–474. doi:10.1016/0005-1098(90)90018-D</li>
+    <li>Isermann, R. (2006). <em>Fault-Diagnosis Systems</em>. Springer. doi:10.1007/3-540-30368-5</li>
+    <li>Keipour, A., Mousaei, M., Scherer, S. (2019). Automatic Real-time Anomaly Detection for Autonomous Aerial Vehicles. <em>ICRA 2019</em>, 5679–5685. doi:10.1109/ICRA.2019.8794286</li>
+    <li>Lambregts, A. A. (1983). Vertical flight path and speed control autopilot design using total energy principles. AIAA 83-2239. doi:10.2514/6.1983-2239</li>
+    <li>Puranik, T. G., Mavris, D. N. (2018). Anomaly Detection in General-Aviation Operations Using Energy Metrics and Flight-Data Records. <em>J. Aerosp. Inf. Syst.</em> 15(1):22–36. doi:10.2514/1.I010582</li>
+    <li>Zhao, S. J., Zhang, J., Xu, Y. M. (2004). Monitoring of Processes with Multiple Operating Modes through Multiple PCA Models. <em>Ind. Eng. Chem. Res.</em> 43(22):7025–7035. doi:10.1021/ie0497893</li>
+    <li>Ge, Z., Song, Z. (2009). Multimode process monitoring based on Bayesian method. <em>J. Chemometrics</em> 23(12):636–650. doi:10.1002/cem.1262</li>
+    <li>Sun, J., Ellerbroek, J., Hoekstra, J. (2017). Flight Extraction and Phase Identification for Large ADS-B Datasets. <em>J. Aerosp. Inf. Syst.</em> 14(10):566–572. doi:10.2514/1.I010520</li>
+    <li>Melnyk, I. ve ark. (2016). Semi-Markov switching vector autoregressive model-based anomaly detection in aviation systems. <em>KDD '16</em>. doi:10.1145/2939672.2939789</li>
+    <li>Wilborn, J. E., Foster, J. V. (2004). Defining Commercial Transport Loss-of-Control: A Quantitative Approach. AIAA 2004-4811. doi:10.2514/6.2004-4811</li>
+    <li>Belcastro, C. M., Foster, J. V. (2010). Aircraft Loss-of-Control Accident Analysis. AIAA 2010-8004. doi:10.2514/6.2010-8004</li>
+    <li>Roberts, D. R. ve ark. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <em>Ecography</em> 40(8):913–929. doi:10.1111/ecog.02881</li>
+    <li>Bergmeir, C., Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. <em>Inf. Sci.</em> 191:192–213. doi:10.1016/j.ins.2011.12.028</li>
+    <li>Kim, S., Choi, K., Choi, H.-S., Lee, B., Yoon, S. (2022). Towards a Rigorous Evaluation of Time-Series Anomaly Detection. <em>AAAI</em> 36(7):7194–7201. doi:10.1609/aaai.v36i7.20680</li>
+    <li>Wu, R., Keogh, E. J. (2021). Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress. <em>IEEE TKDE</em>. doi:10.1109/TKDE.2021.3112126</li>
+    <li>Paparrizos, J. ve ark. (2022). Volume Under the Surface: A New Accuracy Evaluation Measure for Time-Series Anomaly Detection. <em>PVLDB</em> 15(11):2774–2787. doi:10.14778/3551793.3551830</li>
+    <li>Hundman, K. ve ark. (2018). Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding. <em>KDD '18</em>, 387–395. doi:10.1145/3219819.3219845</li>
+    <li>Janakiraman, V. M. (2018). Explaining Aviation Safety Incidents Using Deep Temporal Multiple Instance Learning. <em>KDD '18</em>, 406–415. doi:10.1145/3219819.3219871</li>
+    <li>Melnyk, I., Matthews, B., Valizadegan, H., Banerjee, A., Oza, N. (2016). Vector Autoregressive Model-Based Anomaly Detection in Aviation Systems. <em>J. Aerosp. Inf. Syst.</em> 13(4):161–173. doi:10.2514/1.I010394</li>
+    <li>Pimentel, M. A. F., Clifton, D. A., Clifton, L., Tarassenko, L. (2014). A review of novelty detection. <em>Signal Processing</em> 99:215–249. doi:10.1016/j.sigpro.2013.12.026</li>
+    <li>Görnitz, N., Kloft, M., Rieck, K., Brefeld, U. (2013). Toward Supervised Anomaly Detection. <em>JAIR</em> 46:235–262. doi:10.1613/jair.3623</li>
+    <li>Scheirer, W. J., Rocha, A., Sapkota, A., Boult, T. E. (2013). Toward Open Set Recognition. <em>IEEE TPAMI</em> 35(7):1757–1772. doi:10.1109/TPAMI.2012.256</li>
+    <li>Memarzadeh, M., Akbari Asanjan, A., Matthews, B. (2022). Robust and Explainable Semi-Supervised Deep Learning Model for Anomaly Detection in Aviation. <em>Aerospace</em> 9(8):437. doi:10.3390/aerospace9080437</li>
+    <li>Chen, T., Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. <em>KDD '16</em>, 785–794. doi:10.1145/2939672.2939785</li>
+    <li>Lundberg, S. M. ve ark. (2020). From local explanations to global understanding with explainable AI for trees. <em>Nat. Mach. Intell.</em> 2(1):56–67. doi:10.1038/s42256-019-0138-9</li>
+    <li>Zou, H., Hastie, T., Tibshirani, R. (2006). Sparse Principal Component Analysis. <em>JCGS</em> 15(2):265–286. doi:10.1198/106186006X113430</li>
+    <li>He, Y., Peng, Y., Wang, S., Liu, D., Leong, P. H. W. (2018). A Structured Sparse Subspace Learning Algorithm for Anomaly Detection in UAV Flight Data. <em>IEEE TIM</em> 67(1):90–100. doi:10.1109/TIM.2017.2754698</li>
+    <li>Keipour, A., Mousaei, M., Scherer, S. (2021). ALFA: A dataset for UAV fault and anomaly detection. <em>IJRR</em> 40(2–3):515–520. doi:10.1177/0278364920966642</li>
+    <li>Kramer, M. A. (1991). Nonlinear principal component analysis using autoassociative neural networks. <em>AIChE J.</em> 37(2):233–243.</li>
+  </ol>
+  <p class="note">Karşılaştırılan yöntemler: TranAD (Tuli ve ark., VLDB 2022), USAD (Audibert ve ark., KDD 2020), MTAD-GAT (Zhao ve ark., ICDM 2020), GDN (Deng & Hooi, AAAI 2021), VQRAE (Kieu ve ark., ICDE 2022), LSTM-NDT (Hundman ve ark., KDD 2018 [34]), Kernel PCA (Hoffmann, Pattern Recognition 2007), PCA-AAE (Ali & Almisbahi, Electronics 2025).</p>
+</section>
+
+<section>
+  <h2>Dosyalar</h2>
+  <p class="code">uav-anomaly-pca-benchmark/</p>
+  <ul>
+    <li><span class="code">alfa_loader.py</span>: ROS CSV'lerini 10 Hz tek tabloya hizalar</li>
+    <li><span class="code">eda.py</span>, <span class="code">icc_context.py</span>: indirgeme hunisi, PCA varyansı, ICC ile bağlam analizi</li>
+    <li><span class="code">bench.py</span>: denetimsiz yöntemler ve ortak protokol (<span class="code">--features all|phys|phys_pruned|phys_plus</span>)</li>
+    <li><span class="code">supervised.py</span>: XGBoost ve TreeSHAP (<span class="code">--holdout_kind</span>, <span class="code">--sub spca</span>)</li>
+    <li><span class="code">evaluate.py</span>: metrikler, kök neden, füzyonlar · <span class="code">results/*/summary.csv</span></li>
+    <li><span class="code">results_v1/</span>: hava hızı düzeltmesinden önceki sonuçlar</li>
+  </ul>
+</section>
+</div>
+
+<script>
+const DATA = {{DATA}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function tip(box){ let t=box.querySelector(".tip"); if(!t){t=document.createElement("div");t.className="tip";t.hidden=true;box.appendChild(t);} return t; }
+function showTip(box, html, evt){ const t=tip(box); t.innerHTML=html; t.hidden=false; const r=box.getBoundingClientRect(); let x=evt.clientX-r.left+12, y=evt.clientY-r.top-10; if(x+t.offsetWidth>r.width) x=evt.clientX-r.left-t.offsetWidth-12; t.style.left=x+"px"; t.style.top=y+"px"; }
+function hideTip(box){ tip(box).hidden=true; }
+const PCA_SET = new Set(["PCA-SPE","SparsePCA","KernelPCA","NLPCA-AE","S-NLPCA","PCA-AAE"]);
+
+function bars(){
+  const box=document.getElementById("c-bars"), svg=box.querySelector("svg"); svg.innerHTML="";
+  const rows=DATA.bars, W=900, rowH=22, L=150, R=50, T=8, H=T+rows.length*rowH+26;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x0=0.5, x1=0.85, sx=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  for(let v=0.5; v<=0.851; v+=0.05){ const X=sx(v); el("line",{x1:X,x2:X,y1:T,y2:H-22,stroke:css("--grid"),"stroke-width":1},svg); const tx=el("text",{x:X,y:H-6,"text-anchor":"middle","font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); tx.textContent=v.toFixed(2); }
+  rows.forEach((r,i)=>{
+    const y=T+i*rowH, hi=PCA_SET.has(r.m);
+    const lab=el("text",{x:L-8,y:y+rowH/2+4,"text-anchor":"end","font-size":12,fill:css(hi?"--ink":"--ink2"),"font-weight":hi?600:400,"font-family":"IBM Plex Sans, sans-serif"},svg); lab.textContent=r.m;
+    const w=Math.max(2,sx(r.v)-L);
+    el("path",{d:`M${L},${y+4} h${w-4} a4,4 0 0 1 4,4 v${rowH-16} a4,4 0 0 1 -4,4 h${-(w-4)} z`,fill:hi?css("--s1"):css("--muted"),opacity:hi?1:0.55},svg);
+    const v=el("text",{x:L+w+6,y:y+rowH/2+4,"font-size":11.5,fill:css("--ink2"),"font-family":"IBM Plex Mono, monospace"},svg); v.textContent=r.v.toFixed(3);
+    const hit=el("rect",{x:0,y:y,width:W,height:rowH,fill:"transparent"},svg);
+    hit.addEventListener("mousemove",e=>showTip(box,`${r.m}<br>AUROC ${r.v.toFixed(3)}<br>≤5 s tespit %${Math.round(r.d5*100)}`,e));
+    hit.addEventListener("mouseleave",()=>hideTip(box));
+  });
+}
+function dumb(){
+  const box=document.getElementById("c-dumb"), svg=box.querySelector("svg"); svg.innerHTML="";
+  const rows=DATA.dumb, W=900, rowH=30, L=130, R=40, T=8, H=T+rows.length*rowH+26;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const x0=0.55, x1=0.8, sx=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  for(let v=0.55; v<=0.801; v+=0.05){ const X=sx(v); el("line",{x1:X,x2:X,y1:T,y2:H-22,stroke:css("--grid")},svg); const tx=el("text",{x:X,y:H-6,"text-anchor":"middle","font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); tx.textContent=v.toFixed(2); }
+  rows.forEach((r,i)=>{
+    const y=T+i*rowH+rowH/2;
+    const lab=el("text",{x:L-10,y:y+4,"text-anchor":"end","font-size":12.5,fill:css("--ink"),"font-family":"IBM Plex Sans, sans-serif"},svg); lab.textContent=r.m;
+    el("line",{x1:sx(r.raw),x2:sx(r.pca),y1:y,y2:y,stroke:css("--rule"),"stroke-width":3},svg);
+    [["raw","--s1"],["pca","--s2"]].forEach(([k,c])=>{
+      const dot=el("circle",{cx:sx(r[k]),cy:y,r:6,fill:css(c),stroke:css("--panel"),"stroke-width":2},svg);
+      const hit=el("circle",{cx:sx(r[k]),cy:y,r:13,fill:"transparent"},svg);
+      hit.addEventListener("mousemove",e=>showTip(box,`${r.m} · ${k==="raw"?"ham":"PCA"}<br>AUROC ${r[k].toFixed(3)}`,e));
+      hit.addEventListener("mouseleave",()=>hideTip(box));
+    });
+    const d=r.pca-r.raw, t=el("text",{x:Math.max(sx(r.raw),sx(r.pca))+12,y:y+4,"font-size":11,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=(d>=0?"+":"")+d.toFixed(3);
+  });
+}
+function trace(id, key, ymaxCap){
+  const box=document.getElementById(id), svg=box.querySelector("svg"); svg.innerHTML="";
+  const tr=DATA.trace[key], th=DATA.trace.t_haz, W=440, H=220, L=40, R=12, T=10, B=28;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const xs=tr.t, ys=tr.s.map(v=>Math.min(v,ymaxCap));
+  const xmin=xs[0], xmax=xs[xs.length-1], ymax=ymaxCap, ymin=Math.min(0,...ys);
+  const sx=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R), sy=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+  const ticksY=key==="SUP-XGB"?[0,0.5,1]:[0,20,40,60];
+  ticksY.forEach(v=>{ el("line",{x1:L,x2:W-R,y1:sy(v),y2:sy(v),stroke:css("--grid")},svg); const t=el("text",{x:L-6,y:sy(v)+4,"text-anchor":"end","font-size":10.5,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=v; });
+  for(let v=Math.ceil(xmin/10)*10; v<=xmax; v+=10){ const t=el("text",{x:sx(v),y:H-8,"text-anchor":"middle","font-size":10.5,fill:css("--muted"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent=(v>0?"+":"")+v+" s"; }
+  el("rect",{x:sx(0),y:T,width:sx(xmax)-sx(0),height:H-T-B,fill:css("--amber-soft"),opacity:0.6},svg);
+  el("line",{x1:sx(0),x2:sx(0),y1:T,y2:H-B,stroke:css("--amber"),"stroke-width":1.5},svg);
+  el("line",{x1:sx(th),x2:sx(th),y1:T,y2:H-B,stroke:"#d03b3b","stroke-width":1.5,"stroke-dasharray":"4 3"},svg);
+  el("line",{x1:L,x2:W-R,y1:sy(Math.min(tr.thr,ymax)),y2:sy(Math.min(tr.thr,ymax)),stroke:css("--ink2"),"stroke-dasharray":"5 4"},svg);
+  const d=xs.map((x,i)=>(i?"L":"M")+sx(x).toFixed(1)+","+sy(ys[i]).toFixed(1)).join("");
+  el("path",{d,fill:"none",stroke:css("--s1"),"stroke-width":2,"stroke-linejoin":"round"},svg);
+  if(tr.det!==null){ const i=xs.findIndex(x=>x>=tr.det); el("circle",{cx:sx(xs[i]),cy:sy(ys[i]),r:5,fill:css("--s1"),stroke:css("--panel"),"stroke-width":2},svg);
+    const t=el("text",{x:sx(xs[i])+(sx(xs[i])>W-120?-8:8),y:H-B-10,"text-anchor":sx(xs[i])>W-120?"end":"start","font-size":11,fill:css("--ink"),"font-family":"IBM Plex Mono, monospace"},svg); t.textContent="alarm "+tr.det.toFixed(1)+" s"; }
+  const cross=el("line",{x1:0,x2:0,y1:T,y2:H-B,stroke:css("--muted"),opacity:0},svg);
+  const hit=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+  hit.addEventListener("mousemove",e=>{ const r=svg.getBoundingClientRect(); const vx=xmin+((e.clientX-r.left)/r.width*W-L)/(W-L-R)*(xmax-xmin); let i=0; while(i<xs.length-1&&xs[i]<vx) i++; cross.setAttribute("x1",sx(xs[i])); cross.setAttribute("x2",sx(xs[i])); cross.setAttribute("opacity",1); showTip(box,`t = ${xs[i]>0?"+":""}${xs[i].toFixed(1)} s<br>skor ${tr.s[i].toFixed(2)} · eşik ${tr.thr.toFixed(2)}`,e); });
+  hit.addEventListener("mouseleave",()=>{ cross.setAttribute("opacity",0); hideTip(box); });
+}
+function draw(){ bars(); dumb(); trace("c-tr1","S-NLPCA",60); trace("c-tr2","SUP-XGB",1.05); }
+draw();
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+</script>

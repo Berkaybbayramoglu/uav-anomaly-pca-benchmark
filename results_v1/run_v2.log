@@ -1,0 +1,127 @@
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.00976252555847168, 'score_s': 0.07131433486938477, 'n_feat': 38, 'k': 18}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.03583955764770508, 'score_s': 0.054555654525756836, 'n_feat': 38, 'k': 19}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.03487038612365723, 'score_s': 0.042497873306274414, 'n_feat': 38, 'k': 18}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.01905655860900879, 'score_s': 0.05805826187133789, 'n_feat': 38, 'k': 19}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.01585221290588379, 'score_s': 0.0862891674041748, 'n_feat': 38, 'k': 19}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 7s, {'fold': 0, 'fit_s': 7.19318151473999, 'score_s': 0.35546374320983887, 'n_feat': 38, 'k': 18, 'sparsity': 0.34941520467836257}
+  [SparsePCA] fold 1: fit 2s, {'fold': 1, 'fit_s': 2.101485013961792, 'score_s': 0.18611407279968262, 'n_feat': 38, 'k': 19, 'sparsity': 0.37257617728531855}
+  [SparsePCA] fold 2: fit 2s, {'fold': 2, 'fit_s': 1.7501294612884521, 'score_s': 0.3355531692504883, 'n_feat': 38, 'k': 18, 'sparsity': 0.36988304093567254}
+  [SparsePCA] fold 3: fit 2s, {'fold': 3, 'fit_s': 2.2176764011383057, 'score_s': 0.3572957515716553, 'n_feat': 38, 'k': 19, 'sparsity': 0.3670360110803324}
+  [SparsePCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 2.176935911178589, 'score_s': 0.43584513664245605, 'n_feat': 38, 'k': 19, 'sparsity': 0.3739612188365651}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 25s, {'fold': 0, 'fit_s': 25.376248836517334, 'score_s': 0.0853433609008789, 'n_feat': 38, 'k': 18, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 27s, {'fold': 1, 'fit_s': 26.911389350891113, 'score_s': 0.06756973266601562, 'n_feat': 38, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 27s, {'fold': 2, 'fit_s': 27.384199142456055, 'score_s': 0.06924557685852051, 'n_feat': 38, 'k': 18, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 29s, {'fold': 3, 'fit_s': 29.294960021972656, 'score_s': 0.05844426155090332, 'n_feat': 38, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 29s, {'fold': 4, 'fit_s': 28.82472538948059, 'score_s': 0.09228372573852539, 'n_feat': 38, 'k': 19, 'epochs': 15}
+SUP-XGB fold 0 done
+SUP-XGB fold 1 done
+SUP-XGB fold 2 done
+SUP-XGB fold 3 done
+SUP-XGB fold 4 done
+==> PCA-SPE
+  [PCA-SPE] fold 0: fit 0s, {'fold': 0, 'fit_s': 0.018252134323120117, 'score_s': 0.11045980453491211, 'n_feat': 54, 'k': 19}
+  [PCA-SPE] fold 1: fit 0s, {'fold': 1, 'fit_s': 0.021223783493041992, 'score_s': 0.2144641876220703, 'n_feat': 54, 'k': 19}
+  [PCA-SPE] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.07953596115112305, 'score_s': 0.07819008827209473, 'n_feat': 54, 'k': 19}
+  [PCA-SPE] fold 3: fit 0s, {'fold': 3, 'fit_s': 0.05651283264160156, 'score_s': 0.07464122772216797, 'n_feat': 54, 'k': 19}
+  [PCA-SPE] fold 4: fit 0s, {'fold': 4, 'fit_s': 0.05195498466491699, 'score_s': 0.3683042526245117, 'n_feat': 54, 'k': 19}
+==> SparsePCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [SparsePCA] fold 0: fit 9s, {'fold': 0, 'fit_s': 9.398817300796509, 'score_s': 0.4909846782684326, 'n_feat': 54, 'k': 19, 'sparsity': 0.3586744639376218}
+  [SparsePCA] fold 1: fit 3s, {'fold': 1, 'fit_s': 2.9956066608428955, 'score_s': 0.3541121482849121, 'n_feat': 54, 'k': 19, 'sparsity': 0.39278752436647174}
+  [SparsePCA] fold 2: fit 3s, {'fold': 2, 'fit_s': 2.5213119983673096, 'score_s': 0.3514974117279053, 'n_feat': 54, 'k': 19, 'sparsity': 0.3830409356725146}
+  [SparsePCA] fold 3: fit 3s, {'fold': 3, 'fit_s': 2.8160574436187744, 'score_s': 0.3507556915283203, 'n_feat': 54, 'k': 19, 'sparsity': 0.361598440545809}
+  [SparsePCA] fold 4: fit 2s, {'fold': 4, 'fit_s': 2.449449062347412, 'score_s': 0.5888807773590088, 'n_feat': 54, 'k': 19, 'sparsity': 0.36939571150097467}
+==> TranAD+PCA
+  [TranAD+PCA] fold 0: fit 28s, {'fold': 0, 'fit_s': 27.82385277748108, 'score_s': 0.30619239807128906, 'n_feat': 54, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 1: fit 31s, {'fold': 1, 'fit_s': 31.055595874786377, 'score_s': 0.14591717720031738, 'n_feat': 54, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 2: fit 30s, {'fold': 2, 'fit_s': 29.874836206436157, 'score_s': 0.21965718269348145, 'n_feat': 54, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 3: fit 31s, {'fold': 3, 'fit_s': 30.703296899795532, 'score_s': 0.0791175365447998, 'n_feat': 54, 'k': 19, 'epochs': 15}
+  [TranAD+PCA] fold 4: fit 30s, {'fold': 4, 'fit_s': 30.2001633644104, 'score_s': 0.1212913990020752, 'n_feat': 54, 'k': 19, 'epochs': 15}
+SUP-XGB fold 0 done
+SUP-XGB fold 1 done
+SUP-XGB fold 2 done
+SUP-XGB fold 3 done
+SUP-XGB fold 4 done
+==> TranAD+SPCA
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+  [TranAD+SPCA] fold 0: fit 39s, {'fold': 0, 'fit_s': 38.82003951072693, 'score_s': 0.7942957878112793, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+SPCA] fold 1: fit 34s, {'fold': 1, 'fit_s': 33.94977021217346, 'score_s': 0.6876571178436279, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+SPCA] fold 2: fit 36s, {'fold': 2, 'fit_s': 35.57784342765808, 'score_s': 0.7156634330749512, 'n_feat': 49, 'k': 18, 'epochs': 15}
+  [TranAD+SPCA] fold 3: fit 36s, {'fold': 3, 'fit_s': 35.90992283821106, 'score_s': 0.960106372833252, 'n_feat': 49, 'k': 19, 'epochs': 15}
+  [TranAD+SPCA] fold 4: fit 36s, {'fold': 4, 'fit_s': 35.62135982513428, 'score_s': 1.0267353057861328, 'n_feat': 49, 'k': 18, 'epochs': 15}
+==> GRU-Forecast+SPCA
+  [GRU-Forecast+SPCA] fold 0: fit 13s, {'fold': 0, 'fit_s': 12.96728253364563, 'score_s': 0.7803292274475098, 'n_feat': 49, 'k': 18, 'epochs': 25}
+  [GRU-Forecast+SPCA] fold 1: fit 11s, {'fold': 1, 'fit_s': 11.09970760345459, 'score_s': 0.5861537456512451, 'n_feat': 49, 'k': 18, 'epochs': 20}
+  [GRU-Forecast+SPCA] fold 2: fit 12s, {'fold': 2, 'fit_s': 12.435549020767212, 'score_s': 0.5581247806549072, 'n_feat': 49, 'k': 18, 'epochs': 21}
+  [GRU-Forecast+SPCA] fold 3: fit 11s, {'fold': 3, 'fit_s': 10.647292852401733, 'score_s': 0.7130541801452637, 'n_feat': 49, 'k': 19, 'epochs': 17}
+  [GRU-Forecast+SPCA] fold 4: fit 12s, {'fold': 4, 'fit_s': 12.47007441520691, 'score_s': 0.7379372119903564, 'n_feat': 49, 'k': 18, 'epochs': 20}
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+<python-env>/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+SUP-XGB-SPCA fold 0 done
+SUP-XGB-SPCA fold 1 done
+SUP-XGB-SPCA fold 2 done
+SUP-XGB-SPCA fold 3 done
+SUP-XGB-SPCA fold 4 done

@@ -1,0 +1,12 @@
+==> IO-ARX
+  [IO-ARX] fold 0: fit 1s, {'fold': 0, 'fit_s': 0.5831711292266846, 'score_s': 0.21268796920776367, 'n_feat': 49, 'n_resp': 30, 'n_cmd': 12}
+  [IO-ARX] fold 1: fit 1s, {'fold': 1, 'fit_s': 0.733299970626831, 'score_s': 0.07829785346984863, 'n_feat': 49, 'n_resp': 30, 'n_cmd': 12}
+  [IO-ARX] fold 2: fit 0s, {'fold': 2, 'fit_s': 0.46407246589660645, 'score_s': 0.15897035598754883, 'n_feat': 49, 'n_resp': 30, 'n_cmd': 12}
+  [IO-ARX] fold 3: fit 1s, {'fold': 3, 'fit_s': 0.8635013103485107, 'score_s': 0.1576554775238037, 'n_feat': 49, 'n_resp': 30, 'n_cmd': 12}
+  [IO-ARX] fold 4: fit 1s, {'fold': 4, 'fit_s': 0.7141454219818115, 'score_s': 0.1431281566619873, 'n_feat': 49, 'n_resp': 30, 'n_cmd': 12}
+==> IO-GRU
+  [IO-GRU] fold 0: fit 19s, {'fold': 0, 'fit_s': 19.48434281349182, 'score_s': 0.19219660758972168, 'n_feat': 49, 'k': 49, 'epochs': 23}
+  [IO-GRU] fold 1: fit 25s, {'fold': 1, 'fit_s': 25.175321102142334, 'score_s': 0.1900780200958252, 'n_feat': 49, 'k': 49, 'epochs': 31}
+  [IO-GRU] fold 2: fit 25s, {'fold': 2, 'fit_s': 25.39505672454834, 'score_s': 0.10914397239685059, 'n_feat': 49, 'k': 49, 'epochs': 27}
+  [IO-GRU] fold 3: fit 25s, {'fold': 3, 'fit_s': 24.83045983314514, 'score_s': 0.14698147773742676, 'n_feat': 49, 'k': 49, 'epochs': 26}
+  [IO-GRU] fold 4: fit 18s, {'fold': 4, 'fit_s': 18.492767095565796, 'score_s': 0.3670682907104492, 'n_feat': 49, 'k': 49, 'epochs': 25}
