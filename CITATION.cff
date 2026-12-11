@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "UAV Anomaly PCA Benchmark: PCA-Family Subspace Methods vs. Deep Time-Series Detectors on ALFA"
+message: "If you use this benchmark, curation pipeline, or results in your research, please cite it as below."
+type: software
+authors:
+  - given-names: Berkay
+    family-names: Bayramoğlu
+repository-code: "https://github.com/Berkaybbayramoglu/uav-anomaly-pca-benchmark"
+url: "https://github.com/Berkaybbayramoglu/uav-anomaly-pca-benchmark"
+license: MIT
+keywords:
+  - uav
+  - anomaly-detection
+  - time-series
+  - pca
+  - sparse-pca
+  - nlpca
+  - fault-detection
+  - root-cause-analysis
+  - early-warning
+  - alfa-dataset
+  - xgboost
+  - shap
+  - pytorch
+  - benchmark
+date-released: "2026-11-27"
