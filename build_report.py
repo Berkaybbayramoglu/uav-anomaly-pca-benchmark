@@ -1,10 +1,95 @@
-"""results/report_data.json -> report.html (yayınlanacak rapor sayfası)."""
+"""results/*/summary.csv + results/phys/*.pkl -> results/report_data.json + report.html."""
 import json
+import math
 import os
+import pickle
+
+import numpy as np
+import pandas as pd
+
+import evaluate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "results", "report_data.json"), encoding="utf-8") as f:
-    D = json.load(f)
+CASE_FLIGHT = "carbonZ_2018-07-30-16-39-00_1_engine_failure"
+
+
+def _clean_json(obj):
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, (np.floating,)):
+        v = float(obj)
+        return None if (math.isnan(v) or math.isinf(v)) else v
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _clean_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_clean_json(v) for v in obj]
+    return obj
+
+
+def build_report_data():
+    """Rebuild RFC 8259-compliant results/report_data.json from current summary CSVs and .pkl files."""
+    json_path = os.path.join(HERE, "results", "report_data.json")
+    existing = {}
+    if os.path.exists(json_path):
+        with open(json_path, encoding="utf-8") as f:
+            existing = json.load(f)
+
+    data = dict(existing)
+    for fs in ["phys", "phys_plus", "phys_pruned", "all"]:
+        csv_path = os.path.join(HERE, "results", fs, "summary.csv")
+        if os.path.exists(csv_path):
+            data[f"summary_{fs}"] = pd.read_csv(csv_path).to_dict("records")
+
+    phys_dir = os.path.join(HERE, "results", "phys")
+    # Refresh RCA top features & case-study flight trace if .pkl files exist
+    rca_models = ["S-NLPCA", "SparsePCA", "SUP-XGB"]
+    if all(os.path.exists(evaluate._pkl_path(m, phys_dir)) for m in rca_models):
+        rca = {}
+        for m in rca_models:
+            with open(evaluate._pkl_path(m, phys_dir), "rb") as f:
+                res = pickle.load(f)
+            rca[m] = {k: [[c, int(n)] for c, n in evaluate.top_features(res, k, k=5)]
+                      for k in ["engine", "aileron", "elevator", "rudder"]}
+        data["rca"] = rca
+
+    trace_models = ["S-NLPCA", "SUP-XGB", "ENS_SUP-XGB|S-NLPCA"]
+    if all(os.path.exists(evaluate._pkl_path(m, phys_dir)) for m in trace_models):
+        trace = {}
+        t_haz_rel = None
+        for m in trace_models:
+            with open(evaluate._pkl_path(m, phys_dir), "rb") as f:
+                res = pickle.load(f)
+            if CASE_FLIGHT not in res["per_flight"]:
+                continue
+            d = res["per_flight"][CASE_FLIGHT]
+            thr = evaluate._budget_thr(res)
+            tf = d["t_fail"]
+            t_rel = d["t"] - tf
+            if d["t_haz"] is not None:
+                t_haz_rel = round(float(d["t_haz"] - tf), 1)
+            mask = t_rel >= -25.0
+            post = np.where((d["s_mean"] > thr) & (d["t"] >= tf))[0]
+            det = round(float(d["t"][post[0]] - tf), 1) if len(post) else None
+            trace[m] = {
+                "t": [round(float(x), 1) for x in t_rel[mask]],
+                "s": [round(float(x), 3) for x in d["s_mean"][mask]],
+                "thr": round(float(thr), 3),
+                "det": det,
+            }
+        if trace and t_haz_rel is not None:
+            trace["t_haz"] = t_haz_rel
+            data["flight"] = CASE_FLIGHT
+            data["trace"] = trace
+
+    cleaned = _clean_json(data)
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(cleaned, f, ensure_ascii=False, allow_nan=False)
+    return cleaned
+
+
+D = build_report_data()
 S = {fs: {r["method"]: r for r in D[f"summary_{fs}"]} for fs in ["phys", "phys_plus", "phys_pruned", "all"]}
 phys = S["phys"]
 
@@ -17,8 +102,10 @@ TYPE = {"PCA-SPE": "Doğrusal alt uzay", "SparsePCA": "Seyrek alt uzay", "Kernel
         "IO-ARX": "Girdi-çıktı, doğrusal", "IO-GRU": "Girdi-çıktı, GRU", "GRU-Forecast": "Tahmin (LSTM-NDT tarzı)",
         "LSTM-AE": "Yeniden yapılandırma", "USAD": "Adversarial AE", "TranAD": "Transformer",
         "MTAD-GAT": "Graf dikkat + GRU", "GDN": "Öğrenilen sensör grafiği", "VQRAE": "Robust varyasyonel QRNN",
-        "SUP-XGB": "Denetimli XGBoost", "SUP-XGB-PLUS": "Denetimli XGBoost, phys_plus",
-        "ENS_SUP-XGB|S-NLPCA": "Füzyon (VEYA)", "ENS_SUP-XGB|SparsePCA": "Füzyon (VEYA)"}
+        "SUP-XGB": "Denetimli XGBoost", "SUP-XGB-SPCA": "Denetimli XGBoost (Sparse PCA artıklı)",
+        "SUP-XGB-PLUS": "Denetimli XGBoost, phys_plus",
+        "ENS_SUP-XGB|S-NLPCA": "Füzyon (VEYA)", "ENS_SUP-XGB|SparsePCA": "Füzyon (VEYA)",
+        "ENS_SUP-XGB|PCA-SPE": "Füzyon (VEYA)"}
 CODE = {"USAD": "manigalati/usad", "TranAD": "imperial-qore/TranAD", "MTAD-GAT": "ML4ITS/mtad-gat-pytorch",
         "GDN": "d-ailin/GDN", "VQRAE": "tungk/Bi-VQRAE", "PCA-SPE": "scikit-learn", "SparsePCA": "scikit-learn",
         "KernelPCA": "scikit-learn"}
@@ -49,14 +136,16 @@ def row(name, r, best=False):
             f'<td>{pct(r["isolation_acc"])}</td><td class="muted code">{CODE.get(base, "bu çalışma")}</td></tr>')
 
 
-methods = [m for m in UNSUP if m in phys] + [m + "+PCA" for m in TEMPORAL if m + "+PCA" in phys]
+methods = [m for m in UNSUP if m in phys] + [m + suf for m in TEMPORAL for suf in ("+PCA", "+SPCA") if m + suf in phys]
 methods.sort(key=lambda m: -phys[m]["AUROC"])
 main_rows = "\n".join(row(m, phys[m], best=m in ("S-NLPCA", "NLPCA-AE")) for m in methods)
 sup_rows = "\n".join(row(m, phys[m], best=m == "ENS_SUP-XGB|S-NLPCA")
-                     for m in ["SUP-XGB", "ENS_SUP-XGB|S-NLPCA", "ENS_SUP-XGB|SparsePCA"] if m in phys)
+                     for m in ["SUP-XGB", "SUP-XGB-SPCA", "ENS_SUP-XGB|S-NLPCA", "ENS_SUP-XGB|SparsePCA", "ENS_SUP-XGB|PCA-SPE"]
+                     if m in phys)
 
-bars = [{"m": m, "v": phys[m]["AUROC"], "d5": phys[m]["B_det5"]} for m in methods]
-dumb = [{"m": m, "raw": phys[m]["AUROC"], "pca": phys[m + "+PCA"]["AUROC"]} for m in TEMPORAL if m + "+PCA" in phys]
+bars = [{"m": m, "v": round(float(phys[m]["AUROC"]), 4), "d5": round(float(phys[m]["B_det5"]), 4)} for m in methods]
+dumb = [{"m": m, "raw": round(float(phys[m]["AUROC"]), 4), "pca": round(float(phys[m + "+PCA"]["AUROC"]), 4)}
+        for m in TEMPORAL if m + "+PCA" in phys]
 
 # veri keşfi seçenekleri x dedektör
 fs_names = [("all", "Tüm 124 sütun (naif)"), ("phys", "Fiziksel küme (seçilen)"), ("phys_pruned", "Fiziksel + korelasyon budama"),
@@ -96,7 +185,7 @@ vals = {
     "SUP_DET5": pct(sup["B_det5"]), "HOLD_SUP": f"{tot['sup'][0]}/{tot['sup'][1]}", "HOLD_ENS": f"{tot['ens'][0]}/{tot['ens'][1]}",
     "TRANAD_AUC": fmt(phys["TranAD"]["AUROC"]),
 }
-payload = json.dumps({"bars": bars, "dumb": dumb, "trace": D["trace"]})
+payload = json.dumps({"bars": bars, "dumb": dumb, "trace": D["trace"]}, allow_nan=False)
 with open(os.path.join(HERE, "report_template.html"), encoding="utf-8") as f:
     tpl = f.read()
 for k, v in {"MAIN_ROWS": main_rows, "SUP_ROWS": sup_rows, "RCA_ROWS": rca_rows, "FEAT_ROWS": feat_rows,

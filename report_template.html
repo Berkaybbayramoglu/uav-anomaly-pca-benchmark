@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İHA Anomali Tespiti Karşılaştırması</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -93,6 +98,8 @@ figure.arch figcaption{font-size:13px;color:var(--muted);margin-top:8px;max-widt
 ol.refs{font-size:12.5px;line-height:1.5;max-width:none;padding-left:28px}
 ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
 </style>
+</head>
+<body>
 
 <div class="wrap">
 <header class="top">
@@ -118,7 +125,7 @@ ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
       <tr><th scope="row">3. En iyi denetimsiz model: S-NLPCA</th><td>0.80</td><td>15/23 (10.7 s)</td><td>7/26</td><td>%17</td></tr>
       <tr><th scope="row">4. En iyi derin zaman serisi modeli: TranAD (resmî kod)</th><td>0.78</td><td>3/23 (14.7 s)</td><td>1/26</td><td>%8</td></tr>
       <tr><th scope="row">5. Denetimli XGBoost katmanı</th><td>0.94</td><td>23/23 (0.9 s)</td><td>24/26</td><td>%78</td></tr>
-      <tr class="best"><th scope="row">6. Nihai: XGBoost VEYA S-NLPCA</th><td>0.92</td><td>23/23 (1.2 s)</td><td>25/26</td><td>%69</td></tr>
+      <tr class="best"><th scope="row">6. Nihai: XGBoost VEYA S-NLPCA</th><td>{{FIN_AUC}}</td><td>{{FIN_ENG}}</td><td>{{FIN_HAZ}}</td><td>{{FIN_DET5}}</td></tr>
     </tbody>
   </table></div>
   <ul>
@@ -178,11 +185,11 @@ ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
         <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"/></marker>
       </defs>
       <g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="currentColor">
-        <rect x="10" y="200" width="120" height="70" rx="5" fill="none" stroke="currentColor"/>
-        <text x="70" y="228" text-anchor="middle" font-weight="600">Telemetri</text>
-        <text x="70" y="246" text-anchor="middle" class="svgmuted">36 topic · 392 sütun</text>
-        <text x="70" y="262" text-anchor="middle" class="svgmuted">10 Hz hizalı</text>
-        <line x1="130" y1="235" x2="163" y2="235" stroke="currentColor" marker-end="url(#ar)"/>
+        <rect x="8" y="200" width="128" height="70" rx="5" fill="none" stroke="currentColor"/>
+        <text x="72" y="226" text-anchor="middle" font-weight="600">Telemetri</text>
+        <text x="72" y="245" text-anchor="middle" font-size="11" class="svgmuted">36 topic · 392 sütun</text>
+        <text x="72" y="261" text-anchor="middle" font-size="11" class="svgmuted">10 Hz hizalı</text>
+        <line x1="136" y1="235" x2="163" y2="235" stroke="currentColor" marker-end="url(#ar)"/>
         <rect x="165" y="145" width="235" height="180" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
         <text x="282" y="169" text-anchor="middle" font-weight="600" fill="var(--accent)">Katman 0 · Kürasyon</text>
         <g font-size="11.5">
@@ -275,23 +282,23 @@ ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
       <tr><th scope="row">Bağlam sinyallerini (konum, irtifa seviyesi, basınç, sıcaklık, manyetometre) ayırmak</th><td>Uçuş verisi anomali tespitinde uçuşlar faz veya bağlama göre hizalanıp karşılaştırılır [8][9][10][11]. Uçuşa özgü sinyalleri bulmak için sınıf içi korelasyon (ICC) kullanıldı [12][13]: konum, basınç, sıcaklık ve hedef koordinatlarında ICC ≈ 1. ICC'nin bu amaçla kullanımı literatürde bulunamadı. Deney: bu adım PCA-SPE'nin AUROC'unu {{ALL_AUC}}'dan {{PCA_AUC}}'e çıkardı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
       <tr><th scope="row">Yöne bağlı sinyalleri (dünya çerçevesi hızlar, yön açısı, quaternion) çıkarmak</th><td>Dinamiğin gövde çerçevesinde ifade edilmesi uçuş mekaniğinin standardıdır [14][15]. Yön açısı ±180°'de sarmalanıp sahte sıçrama üretiyor. Bu sinyaller uçuş içinde sürekli değiştiği için ICC düşük; seçim ICC ile değil, çerçeve değişmezliği gerekçesiyle yapıldı.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
       <tr><th scope="row">Donmuş sensörleri atmak (hava hızı 34/47 uçuşta 0)</th><td>PCA tabanlı sensör doğrulama literatürü donmuş ve kopuk sensörleri ayrı bir arıza sınıfı olarak ele alır [3]. Kural: eğitim uçuşlarının yarısından fazlasında donmuş sinyal atılır, ondan türeyen sinyaller de çıkarılır. %50 eşiği tasarım kararı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
-      <tr><th scope="row">Pilot kumandası (rc-in) ve mod kanallarını çıkarmak</th><td>Hedefi veya olay sonrası bilgiyi kodlayan özniteliklerden kaynaklanan sızıntı [16]. Güvenlik pilotu arızadan sonra müdahale ettiği için bu kanallar etiketi dolaylı olarak taşır.</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Pilot kumandası (<span class="code">rc-in</span>) ve mod kanallarını çıkarmak</th><td>Hedefi veya olay sonrası bilgiyi kodlayan özniteliklerden kaynaklanan sızıntı [16]. Güvenlik pilotu arızadan sonra müdahale ettiği için bu kanallar etiketi dolaylı olarak taşır.</td><td><span class="tag lit">Literatür</span></td></tr>
       <tr><th scope="row">Takip hatası öznitelikleri (komut − ölçüm) ve IO-ARX artıkları</th><td>Analitik yedeklilik ve artık üretimi [17][18][19]. ALFA'da girdi-çıktı RLS modeliyle artık tabanlı tespit [20].</td><td><span class="tag lit">Literatür</span></td></tr>
-      <tr><th scope="row">Enerji değişim hızı, koordineli dönüş hatası (phys_plus)</th><td>Toplam enerji ilkesi (TECS) [21]; enerji metrikleriyle uçuş verisinde anomali tespiti [22]; koordineli dönüş ilişkisi r = g·tanφ/V [14][15]. Deney: PCA-SPE'de ihmal edilebilir değişim (AUROC 0.746 → 0.753), XGBoost'ta küçük kayıp (0.940 → 0.934). Nihai modele alınmadı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
+      <tr><th scope="row">Enerji değişim hızı, koordineli dönüş hatası (<span class="code">phys_plus</span>)</th><td>Toplam enerji ilkesi (TECS) [21]; enerji metrikleriyle uçuş verisinde anomali tespiti [22]; koordineli dönüş ilişkisi r = g·tanφ/V [14][15]. Deney: PCA-SPE'de ihmal edilebilir değişim (AUROC 0.746 → 0.753), XGBoost'ta küçük kayıp (0.940 → 0.934). Nihai modele alınmadı.</td><td><span class="tag dat">Literatür + veri</span></td></tr>
       <tr><th scope="row">Mod geçişlerini kırpmak (ilk 5 s, son 3 s)</th><td>Çok modlu süreç izlemede modlar ve geçişler ayrı modellenir [23][24]; uçuş fazı tanıma [25]; mod değiştiren VAR modelleri [26]. Sabit bir kırpma süresi öneren kaynak bulunamadı. Süreler, normal uçuşlardaki en yüksek skorların ilk 2–3 s'de ve son anda çıkmasından seçildi.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
       <tr><th scope="row">"Hata durumu" = ≥10 m irtifa kaybı</th><td>Kontrol kaybı (LOC) literatürü güvensiz durumu nicel zarflarla tanımlar [27][28]; bu zarflar irtifa değil, tutum ve aerodinamik temelli. Yayınlanmış bir İHA irtifa kaybı eşiği bulunamadı.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
       <tr><th scope="row">Uçuş bazlı gruplu çapraz doğrulama</th><td>Yapısal bağımlılığı olan verilerde bloklu/gruplu doğrulama [29][30].</td><td><span class="tag lit">Literatür</span></td></tr>
       <tr><th scope="row">Point-adjust kullanmamak, olay bazlı ölçüm</th><td>Point-adjust skorları şişirir [31]; benchmark eleştirisi [32]; VUS [33]; olay bazlı değerlendirme [34]. "Sabit yanlış alarm bütçesinde gecikme" çerçevesi klasik değişim tespitindeki ortalama koşu uzunluğu fikrine yakın, ama bu tanım bu çalışmaya ait.</td><td><span class="tag lit">Literatür</span></td></tr>
       <tr><th scope="row">Öncül testi (arızadan önceki 10 s)</th><td>Olumsuz olaylardan önceki öncüllerin aranması [35]; havacılıkta VAR tabanlı anomali tespiti [36].</td><td><span class="tag lit">Literatür</span></td></tr>
-      <tr><th scope="row">Denetimli + yenilik dedektörü hibriti, VEYA füzyonu</th><td>Yenilik tespiti [37]; bilinen anomali etiketleriyle denetimsiz tespitin birleştirilmesi [38]; açık küme tanıma [39]; havacılıkta yarı denetimli açıklanabilir model [40]. UAV/havacılıkta VEYA füzyonu öneren bir kaynak bulunamadı; kural basitlik için seçildi.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
-      <tr><th scope="row">XGBoost, TreeSHAP, Sparse PCA</th><td>[41][42][43]; UAV uçuş verisinde seyrek alt uzayla anomali kaynağı bulma [44].</td><td><span class="tag lit">Literatür</span></td></tr>
+      <tr><th scope="row">Denetimli + yenilik dedektörü hibriti, VEYA füzyonu</th><td>Yenilik tespiti [37]; bilinen anomali etiketleriyle denetimsiz tespitin birleştirilmesi [38]; açık küme tanıma [39]; havacılıkta yarı denetimli açıklanabilir model [40]. İHA/havacılıkta VEYA füzyonu öneren bir kaynak bulunamadı; kural basitlik için seçildi.</td><td><span class="tag own">Tasarım kararı</span></td></tr>
+      <tr><th scope="row">XGBoost, TreeSHAP, Sparse PCA</th><td>[41][42][43]; İHA uçuş verisinde seyrek alt uzayla anomali kaynağı bulma [44].</td><td><span class="tag lit">Literatür</span></td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section>
   <h2>Veri seti</h2>
-  <p><strong>ALFA</strong> [45]: CMU, Carbon-Z sabit kanatlı İHA, 47 otonom uçuş. 10'u normal, 37'si arızalı (23 motor, 7 aileron, 4 rudder, 2 elevatör, 1 karma). Lisans CC0. Arızalar gerçek uçuşta oluşturulmuş ve arıza anı etiketli. Veri 36 ROS topic'inden geliyor ve çoğu sütun birbirinden türetilmiş; bu da "200+ türetilmiş parametre" senaryosuna yakın.</p>
+  <p><strong>ALFA</strong> [45]: CMU, Carbon-Z sabit kanatlı İHA, 47 otonom uçuş. 11'i normal/etiketsiz (10 <span class="code">no_failure</span> + 1 <span class="code">no_ground_truth</span>), 36'sı etiketli arızalı (23 motor, 7 aileron, 4 rudder [1 karma rudder+aileron dâhil], 2 elevatör). Lisans CC0. Arızalar gerçek uçuşta oluşturulmuş ve arıza anı etiketli. Veri 36 ROS topic'inden geliyor ve çoğu sütun birbirinden türetilmiş; bu da "200+ türetilmiş parametre" senaryosuna yakın.</p>
 </section>
 
 <section>
@@ -359,7 +366,7 @@ ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
 
 <section>
   <h2>Kök neden</h2>
-  <p>Her arıza tipinde en sık ilk-4'e giren sinyaller (parantez içinde kaç uçuşta girdiği):</p>
+  <p>Her arıza tipinde en sık ilk-5'e giren sinyallerden ilk 3'ü (parantez içinde kaç uçuşta girdiği):</p>
   <div class="tbl"><table>
     <thead><tr><th>Arıza</th><th>S-NLPCA</th><th>Sparse PCA</th><th>XGBoost (TreeSHAP)</th></tr></thead>
     <tbody>{{RCA_ROWS}}</tbody>
@@ -381,9 +388,9 @@ ol.refs li{margin-bottom:4px;overflow-wrap:anywhere}
 <section>
   <h2>Sınırlamalar</h2>
   <ul>
-    <li>Küçük veri: 37 arızalı uçuş, bazı tiplerde 2–7 örnek. Tek tohum ve 5 kat kullanıldı. ±0.03 AUROC farklarını anlamlı saymayın.</li>
+    <li>Küçük veri: 36 etiketli arızalı uçuş, bazı tiplerde 2–7 örnek. Tek tohum ve 5 kat kullanıldı. ±0.03 AUROC farklarını anlamlı saymayın.</li>
     <li>Hiperparametreler resmî repoların varsayılanları; yöntem başına ayar yapılmadı.</li>
-    <li>GDN (PyG ≥2) ve TranAD (torch ≥2) için tek satırlık uyumluluk yamaları yapıldı. VQRAE'de cupy çekirdeği yerine reponun saf PyTorch yolu kullanıldı. PCA-AAE ve S-NLPCA bu çalışmada uygulandı.</li>
+    <li>GDN (PyG ≥2) ve TranAD (torch ≥2) için iki satırlık uyumluluk yamaları yapıldı. VQRAE'de cupy çekirdeği yerine reponun saf PyTorch yolu kullanıldı. PCA-AAE ve S-NLPCA bu çalışmada uygulandı.</li>
     <li>Bütçe bazlı olay metrikleri test etiketleriyle seçilen bir işletim noktasıdır, dağıtım performansı değildir. Doğrulama eşiğiyle elde edilen değerler <span class="code">results/phys/summary.csv</span> dosyasında.</li>
     <li>Hava hızı sensörü çıkarıldığı için motor arızasının en doğrudan fiziksel belirtisi kullanılmadı. Gerçek sistemde sensör çalışıyorsa motor arızası daha erken yakalanabilir.</li>
   </ul>
@@ -531,3 +538,5 @@ draw();
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
 </script>
+</body>
+</html>

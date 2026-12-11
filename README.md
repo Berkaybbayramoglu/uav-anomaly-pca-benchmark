@@ -12,7 +12,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt)
 [![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](requirements.txt)
 [![Dataset: ALFA](https://img.shields.io/badge/Dataset-ALFA%2047%20Flights%20%28CC0%29-58a6ff.svg)](https://kilthub.cmu.edu/articles/dataset/ALFA_A_Dataset_for_UAV_Fault_and_Anomaly_Detection/12707963)
-[![Hybrid AUROC](https://img.shields.io/badge/Hybrid%20AUROC-0.92%20%7C%2025%2F26%20Pre--Hazard-39c5cf.svg)](#final-model-architecture)
+[![Hybrid AUROC](https://img.shields.io/badge/Hybrid%20AUROC-0.91%20%7C%2025%2F26%20Pre--Hazard-39c5cf.svg)](#final-model-architecture)
 [![Interactive Report](https://img.shields.io/badge/Interactive%20Report-report.html-d29922.svg)](report.html)
 
 <br />
@@ -29,8 +29,8 @@ Most multivariate time-series anomaly detection papers report near-perfect F1 sc
 
 - **Data curation beats deep architecture hype.** Stripping flight-context channels (`ICC ≈ 1`), target-leaking pilot overrides (`rc-in`), and a **hidden frozen airspeed sensor (`0` in 34/47 flights)** lifts simple `PCA-SPE` AUROC from **0.69 → 0.75** and engine-failure detection from **0/23 → 14/23**.
 - **Simple nonlinear subspaces rival heavy SOTA transformers & GNNs.** Under strict 5-fold flight-grouped CV with **no point-adjustment**, **S-NLPCA (0.80 AUROC)** and **NLPCA-AE (0.79)** outperform official implementations of **TranAD (0.78)**, **MTAD-GAT (0.75)**, **GDN (0.71)**, **USAD (0.67)**, and **VQRAE (0.67)**.
-- **Supervised models are fast, but blind to unseen faults.** `XGBoost` detects **23/23 engine failures in 0.9 s** (AUROC **0.94**), yet drops to **14/36** when tested on held-out unseen fault classes.
-- **Hybrid OR-fusion (`XGBoost OR S-NLPCA`) gives the best of both worlds:** **0.92 AUROC**, **23/23 engine detection (1.2s)**, **25/26 pre-hazard warnings** (median **4.0 s** before ≥10 m altitude loss), and **25/36** unseen fault detection — plus **89% root-cause isolation accuracy** with Sparse PCA.
+- **Supervised models are fast, but blind to unseen faults.** `XGBoost` detects **23/23 (0.9s)** engine failures (AUROC **0.94**), yet drops to **14/36** when tested on held-out unseen fault classes.
+- **Hybrid OR-fusion (`XGBoost OR S-NLPCA`) gives the best of both worlds:** **0.91 AUROC**, **23/23 (1.2s)** engine detection, **25/26 pre-hazard warnings** (median **4.0 s** before ≥10 m altitude loss), and **25/36** unseen fault detection — plus **89% root-cause isolation accuracy** with Sparse PCA.
 
 ---
 
@@ -40,10 +40,10 @@ Most multivariate time-series anomaly detection papers report near-perfect F1 sc
   <tr>
     <td width="50%">
       <a href="docs/assets/benchmark_auroc.svg">
-        <img src="docs/assets/benchmark_auroc.svg" alt="AUROC Benchmark Across 24 Unsupervised & Hybrid Models" width="100%" />
+        <img src="docs/assets/benchmark_auroc.svg" alt="AUROC Benchmark Across Representative Unsupervised & Hybrid Models" width="100%" />
       </a>
       <br />
-      <sub><strong>AUROC Across Model Families</strong> — Point-wise AUROC (zero point-adjustment) across PCA-family subspaces, official deep time-series baselines, and the final hybrid model.</sub>
+      <sub><strong>AUROC Across Model Families</strong> — Point-wise AUROC (zero point-adjustment) across representative PCA-family subspaces, official deep time-series baselines, and the final hybrid model.</sub>
     </td>
     <td width="50%">
       <a href="docs/assets/flight_trace.svg">
@@ -55,7 +55,7 @@ Most multivariate time-series anomaly detection papers report near-perfect F1 sc
   </tr>
 </table>
 
-> Want interactive hover charts and full score traces? Open [`report.html`](report.html) directly in your browser — precomputed results are already included in `results/`.
+> Want interactive hover charts and full score traces? Clone or download the repo and open [`report.html`](report.html) locally in any browser — precomputed results are already included in `results/`.
 
 ---
 
@@ -102,13 +102,13 @@ python supervised.py --features phys --holdout_kind engine
 python evaluate.py --features phys
 ```
 
-Or run the entire v2/v3 benchmark suite sequentially (~2 hours on an 8 GB VRAM GPU; CPU fallback supported):
+Or run the entire v2/v3 benchmark suite sequentially (~2 hours on an 8 GB VRAM GPU; CPU fallback supported; on Windows run `.sh` scripts via **WSL or Git Bash**):
 
 ```bash
-bash run_v3.sh
+FORCE=--force bash run_v3.sh                  # --force overwrites precomputed results/*/*.pkl
 ```
 
-> **Note:** `torch-geometric` in `requirements.txt` is only required if you run **GDN**.
+> **Note:** `torch-geometric` in `requirements.txt` is only required if you run **GDN**; `matplotlib` and `seaborn` are imported by upstream official repos (`GDN`, `USAD`).
 
 ---
 
@@ -123,7 +123,7 @@ Every step evaluated on the exact same 5-fold flight-grouped split and fixed fal
 | 3. Best unsupervised detector: `S-NLPCA` | 0.80 | 15/23 (10.7s) | 7/26 | 17% |
 | 4. Best deep time-series baseline: `TranAD` (official code) | 0.78 | 3/23 (14.7s) | 1/26 | 8% |
 | 5. Supervised early-warning layer: `SUP-XGB` | 0.94 | 23/23 (0.9s) | 24/26 | 78% |
-| **6. Final Hybrid: `XGBoost OR S-NLPCA`** | **0.92** | **23/23 (1.2s)** | **25/26** | **69%** |
+| **6. Final Hybrid: `XGBoost OR S-NLPCA`** | **0.91** | **23/23 (1.2s)** | **25/26** | **69%** |
 
 ---
 
@@ -135,8 +135,8 @@ Two independent layers run in parallel on the **40 curated physical signals** (`
 | --- | --- | --- | --- |
 | **Layer 0 · Curation** | Leakage-free feature cleaning | Fitted per fold on training flights only; removes 261 constant, 7 duplicate, >50%-frozen sensors, flight context (`ICC ≈ 1`), and `rc-in` pilot override; adds roll/pitch tracking errors; trims 5 s / 3 s mode transitions; z-scored (`[-10, 10]`). | — |
 | **Layer 1 · S-NLPCA** | Unsupervised novelty detector | Kramer (1991) bottleneck autoencoder (`40 → 128 → 15–16 → 128 → 40`, `tanh`, L1 latent `1e-3` + weight `1e-4`), trained strictly on normal flights. Validation median/IQR normalized squared error + 1 s causal MA. | Per-signal reconstruction error (`83%` LOO fault isolation) |
-| **Layer 2 · XGBoost** | Supervised early warning | 400 trees, depth 5, `lr=0.05`, class-balanced. Inputs (~300): raw signals, 1 s mean, 2 s std, 1 s delta, PCA-SPE squared residuals, and IO-ARX (`command → response`) residuals. 0.5 s causal MA. | TreeSHAP summed back to the 40 base physical signals (`83%` isolation) |
-| **OR Fusion Gate** | Unified alarm & active loop | `max(s₁/τ₁, s₂/τ₂) > 1`. Each threshold τ set at ≤2 FA flights. Alarms fired **only by Layer 1** flag novel fault types for labeling and Layer 2 retraining. | Both attributions preserved |
+| **Layer 2 · XGBoost** | Supervised early warning | 400 trees, depth 5, `lr=0.05`, class-balanced. Inputs (296 features: `6×40 + 2×28`): raw signals, 1 s mean, 2 s std, 1 s delta, PCA-SPE squared residuals & 1 s mean, and IO-ARX (`command → response`) residuals & 1 s squared mean. 0.5 s causal MA. | TreeSHAP summed back to the 40 base physical signals (`83%` isolation) |
+| **OR Fusion Gate** | Unified alarm & active loop | `max(s₁/τ₁, s₂/τ₂) > 1`. Each threshold τ set at ≤2 FA flights. Alarms fired **only by Layer 1** flag novel fault types for labeling and Layer 2 retraining. | Primary layer in fusion `.pkl`; full per-layer RCA in `S-NLPCA.pkl` & `SUP-XGB.pkl` |
 
 ### Supervised & Hybrid Fusion Performance
 
@@ -144,13 +144,13 @@ Two independent layers run in parallel on the **40 curated physical signals** (`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SUP-XGB | Supervised XGBoost | 0.94 | 0.88 | 78% | 1.0 s | 24/26 | 23/23 (0.9s) | 4/7 (4.7s) | 3/4 (1.5s) | 1/2 (4.0s) | 83% | this work |
 | SUP-XGB-SPCA | Supervised XGBoost (Sparse PCA residuals) | 0.94 | 0.87 | 78% | 0.9 s | 24/26 | 23/23 (0.9s) | 2/7 (2.7s) | 3/4 (2.4s) | 1/2 (4.2s) | 81% | this work |
-| **ENS_SUP-XGB\|S-NLPCA** | Fusion (OR) | 0.92 | 0.80 | 69% | 1.3 s | 25/26 | 23/23 (1.2s) | 3/7 (11.0s) | 3/4 (0.4s) | 2/2 (6.7s) | 83% | this work |
+| **ENS_SUP-XGB\|S-NLPCA** | Fusion (OR) | 0.91 | 0.80 | 69% | 1.3 s | 25/26 | 23/23 (1.2s) | 3/7 (11.0s) | 3/4 (0.4s) | 2/2 (6.7s) | 83% | this work |
 | ENS_SUP-XGB\|SparsePCA | Fusion (OR) | 0.91 | 0.80 | 69% | 1.4 s | 24/26 | 23/23 (1.2s) | 3/7 (12.5s) | 4/4 (0.4s) | 2/2 (7.7s) | 83% | this work |
 | ENS_SUP-XGB\|PCA-SPE | Fusion (OR) | 0.91 | 0.80 | 69% | 1.4 s | 24/26 | 23/23 (1.2s) | 3/7 (12.5s) | 4/4 (0.4s) | 2/2 (7.3s) | 83% | this work |
 
 ### Unseen Fault-Type Generalization (Leave-One-Fault-Kind-Out Holdout)
 
-Each row completely removes that fault class from XGBoost's training set and evaluates on normal flights + the unseen fault class:
+Each row completely removes that fault class from XGBoost's training set and evaluates at ≤2 FA on normal flights + the held-out fault class (the `S-NLPCA Alone` reference column is from the full 47-flight benchmark):
 
 | Held-Out Fault Type | XGBoost (Seen) | XGBoost (Unseen) | S-NLPCA Alone | Hybrid OR (XGB Unseen) |
 | --- | :---: | :---: | :---: | :---: |
@@ -160,7 +160,7 @@ Each row completely removes that fault class from XGBoost's training set and eva
 | Elevator | 1/2 (4.0s) | 1/2 (3.9s) | 2/2 (6.7s) | 2/2 (6.8s) |
 | **Total (Unseen)** | – | 14/36 | 22/36 | **25/36** |
 
-> **Key takeaway:** Standalone XGBoost collapses on unseen engine failures (`8/23` at `10.7 s`), whereas OR-fusion with unsupervised S-NLPCA recovers detection to **`25/36`** overall while keeping **`23/23 (1.2 s)`** on known engine failures and **`25/26`** pre-hazard warnings.
+> **Key takeaway:** Standalone XGBoost collapses on unseen engine failures (`8/23 (10.7s)`), whereas OR-fusion with unsupervised S-NLPCA recovers detection to **`25/36`** overall while keeping **`23/23 (1.2s)`** on known engine failures and **`25/26`** pre-hazard warnings.
 
 ---
 
@@ -172,23 +172,23 @@ Physical feature set (`phys`, 40 signals), sorted by point-wise AUROC (no point-
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **S-NLPCA** | Sparse nonlinear PCA | 0.80 | 0.53 | 17% | 10.0 s | 7/26 | 15/23 (10.7s) | 2/7 (8.5s) | 3/4 (0.4s) | 2/2 (6.7s) | 83% | this work |
 | **NLPCA-AE** | Nonlinear PCA (Kramer AE) | 0.79 | 0.53 | 14% | 10.5 s | 7/26 | 15/23 (11.3s) | 2/7 (8.4s) | 3/4 (0.4s) | 2/2 (6.7s) | 83% | this work |
-| TranAD | Transformer | 0.78 | 0.47 | 8% | 12.6 s | 1/26 | 3/23 (14.7s) | 1/7 (22.2s) | 3/4 (0.7s) | 2/2 (11.3s) | 86% | imperial-qore/TranAD |
+| TranAD | Transformer | 0.78 | 0.46 | 8% | 12.6 s | 1/26 | 3/23 (14.7s) | 1/7 (22.2s) | 3/4 (0.7s) | 2/2 (11.3s) | 86% | imperial-qore/TranAD |
 | MTAD-GAT | Graph attention + GRU | 0.75 | 0.44 | 17% | 10.7 s | 5/26 | 14/23 (11.5s) | 1/7 (13.2s) | 3/4 (0.5s) | 2/2 (7.4s) | 86% | ML4ITS/mtad-gat-pytorch |
 | LSTM-AE | Reconstruction | 0.75 | 0.42 | 8% | 12.8 s | 1/26 | 6/23 (13.0s) | 1/7 (23.4s) | 3/4 (0.9s) | 0/2 | 86% | this work |
 | TranAD+PCA | Transformer · PCA input | 0.75 | 0.46 | 11% | 11.2 s | 5/26 | 13/23 (12.5s) | 1/7 (13.0s) | 3/4 (0.5s) | 2/2 (7.7s) | 69% | imperial-qore/TranAD |
 | PCA-SPE | Linear subspace | 0.75 | 0.46 | 17% | 11.1 s | 6/26 | 14/23 (11.9s) | 1/7 (12.8s) | 4/4 (0.4s) | 2/2 (7.3s) | 89% | scikit-learn |
 | TranAD+SPCA | Transformer · Sparse PCA input | 0.74 | 0.44 | 8% | 11.5 s | 1/26 | 8/23 (12.3s) | 1/7 (22.1s) | 3/4 (0.5s) | 1/2 (10.3s) | 69% | imperial-qore/TranAD |
 | KernelPCA | Kernel subspace | 0.74 | 0.39 | 8% | 6.9 s | 1/26 | 1/23 (12.5s) | 1/7 (22.3s) | 3/4 (1.5s) | 2/2 (9.8s) | 89% | scikit-learn |
-| GRU-Forecast | Forecasting (LSTM-NDT style) | 0.74 | 0.42 | 11% | 11.7 s | 3/26 | 10/23 (12.2s) | 1/7 (13.9s) | 3/4 (0.7s) | 2/2 (7.9s) | 89% | this work |
+| GRU-Forecast | Forecasting (LSTM-NDT style) | 0.74 | 0.43 | 11% | 11.7 s | 3/26 | 10/23 (12.2s) | 1/7 (13.9s) | 3/4 (0.7s) | 2/2 (7.9s) | 89% | this work |
 | GRU-Forecast+PCA | Forecasting (LSTM-NDT style) · PCA input | 0.74 | 0.43 | 11% | 11.2 s | 5/26 | 14/23 (12.3s) | 1/7 (22.2s) | 3/4 (0.7s) | 2/2 (8.1s) | 78% | this work |
 | SparsePCA | Sparse subspace | 0.73 | 0.44 | 17% | 11.1 s | 6/26 | 13/23 (11.9s) | 1/7 (12.9s) | 4/4 (0.4s) | 2/2 (7.7s) | 89% | scikit-learn |
 | GRU-Forecast+SPCA | Forecasting (LSTM-NDT style) · Sparse PCA input | 0.73 | 0.42 | 8% | 11.2 s | 2/26 | 12/23 (11.9s) | 1/7 (22.4s) | 3/4 (0.7s) | 1/2 (12.3s) | 75% | this work |
 | PCA-AAE | PCA + adversarial AE | 0.73 | 0.42 | 8% | 11.5 s | 3/26 | 7/23 (12.9s) | 1/7 (13.6s) | 3/4 (0.8s) | 1/2 (6.6s) | 72% | this work |
 | MTAD-GAT+PCA | Graph attention + GRU · PCA input | 0.72 | 0.42 | 11% | 11.4 s | 2/26 | 10/23 (12.1s) | 1/7 (22.4s) | 3/4 (0.7s) | 2/2 (7.3s) | 81% | ML4ITS/mtad-gat-pytorch |
-| GDN | Learned sensor graph | 0.71 | 0.40 | 8% | 11.8 s | 2/26 | 6/23 (12.8s) | 1/7 (21.9s) | 3/4 (0.6s) | 1/2 (6.7s) | 81% | d-ailin/GDN |
+| GDN | Learned sensor graph | 0.71 | 0.39 | 8% | 11.8 s | 2/26 | 6/23 (12.8s) | 1/7 (21.9s) | 3/4 (0.6s) | 1/2 (6.7s) | 81% | d-ailin/GDN |
 | LSTM-AE+PCA | Reconstruction · PCA input | 0.70 | 0.37 | 8% | 11.4 s | 1/26 | 8/23 (12.8s) | 0/7 | 3/4 (0.8s) | 1/2 (10.3s) | 81% | this work |
 | GDN+PCA | Learned sensor graph · PCA input | 0.70 | 0.40 | 8% | 10.3 s | 0/26 | 3/23 (12.9s) | 1/7 (22.6s) | 3/4 (1.4s) | 1/2 (10.5s) | 81% | d-ailin/GDN |
-| VQRAE+PCA | Robust variational QRNN · PCA input | 0.69 | 0.31 | 8% | 2.1 s | 1/26 | 0/23 | 0/7 | 3/4 (1.7s) | 1/2 (6.7s) | 81% | tungk/Bi-VQRAE |
+| VQRAE+PCA | Robust variational QRNN · PCA input | 0.68 | 0.31 | 8% | 2.1 s | 1/26 | 0/23 | 0/7 | 3/4 (1.7s) | 1/2 (6.7s) | 81% | tungk/Bi-VQRAE |
 | USAD+PCA | Adversarial AE · PCA input | 0.68 | 0.27 | 0% | – | 0/26 | 0/23 | 0/7 | 0/4 | 0/2 | 83% | manigalati/usad |
 | USAD | Adversarial AE | 0.67 | 0.25 | 0% | – | 0/26 | 0/23 | 0/7 | 0/4 | 0/2 | 89% | manigalati/usad |
 | VQRAE | Robust variational QRNN | 0.67 | 0.24 | 0% | – | 0/26 | 0/23 | 0/7 | 0/4 | 0/2 | 86% | tungk/Bi-VQRAE |
@@ -219,8 +219,8 @@ Top-3 most frequently attributed physical signals (in top-5 post-fault attributi
 
 | Fault Type | S-NLPCA (Reconstruction) | Sparse PCA (89% Acc.) | XGBoost (TreeSHAP) |
 | --- | --- | --- | --- |
-| Engine | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (21)<br>`nav_info-errors/alt_error` (6) | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (22)<br>`rc-out/channels3` (5) | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (23)<br>`nav_info-errors/alt_error` (19) |
-| Aileron | `rc-out/channels4` (5)<br>`rc-out/channels3` (3)<br>`nav_info-errors/xtrack_error` (2) | `rc-out/channels4` (4)<br>`rc-out/channels3` (4)<br>`der/roll_err` (4) | `rc-out/channels4` (7)<br>`nav_info-errors/alt_error` (6)<br>`rc-out/channels3` (5) |
+| Engine | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (22)<br>`nav_info-errors/alt_error` (7) | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (22)<br>`der/roll_err` (7) | `vfr_hud/throttle` (23)<br>`rc-out/channels2` (23)<br>`rc-out/channels4` (22) |
+| Aileron | `rc-out/channels4` (5)<br>`rc-out/channels3` (3)<br>`nav_info-errors/alt_error` (3) | `rc-out/channels4` (4)<br>`rc-out/channels3` (4)<br>`der/roll_err` (4) | `rc-out/channels4` (7)<br>`nav_info-errors/alt_error` (6)<br>`imu-data_raw/angular_velocity.x` (6) |
 | Elevator | `der/pitch_err` (2)<br>`nav_info-pitch/commanded` (1)<br>`rc-out/channels1` (1) | `der/pitch_err` (2)<br>`nav_info-errors/alt_error` (1)<br>`rc-out/channels1` (1) | `nav_info-errors/alt_error` (2)<br>`rc-out/channels4` (2)<br>`vfr_hud/throttle` (2) |
 | Rudder | `rc-out/channels4` (4)<br>`rc-out/channels3` (3)<br>`imu-data/linear_acceleration.y` (3) | `der/roll_err` (4)<br>`rc-out/channels3` (3)<br>`rc-out/channels4` (3) | `rc-out/channels4` (4)<br>`rc-out/channels3` (4)<br>`nav_info-errors/alt_error` (3) |
 
@@ -245,7 +245,7 @@ During our ICC context audit, we discovered a major hidden defect in ALFA: **the
 
 ### Feature Reduction Funnel & Curation Ablation
 
-| Raw Numeric | Non-Constant | Deduplicated | Merging `|r| > 0.99` | Physical Set (`phys`) | PCA (95% Var.) |
+| Raw Numeric | Non-Constant | Deduplicated | Merging `\|r\| > 0.99` | Physical Set (`phys`) | PCA (95% Var.) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | **392** | **131** (261 const) | **124** | **77** | **40** (context, leakage, frozen removed) | **15–16** |
 
@@ -330,13 +330,13 @@ During our ICC context audit, we discovered a major hidden defect in ALFA: **the
 ```text
 uav-anomaly-pca-benchmark/
 ├── docs/assets/                # Auto-generated architecture, AUROC & flight-trace SVGs
-├── patches/                    # 1-line compatibility patches: GDN (PyG>=2) & TranAD (PyTorch>=2)
+├── patches/                    # 2-line compatibility patches: GDN (PyG>=2) & TranAD (PyTorch>=2)
 ├── scripts/
 │   ├── download_data.sh        # Downloads CMU ALFA processed CSV dataset (CC0)
 │   └── setup_repos.sh          # Clones 5 official SOTA repos at pinned commits & applies patches
 ├── alfa_loader.py              # Aligns 36 ROS topics to 10 Hz uniform grid & extracts fault onset
 ├── eda.py & icc_context.py     # Feature reduction funnel, PCA variance & ICC flight-context audit
-├── bench.py                    # Feature sets, curation & all 24 unsupervised detectors
+├── bench.py                    # Feature sets, curation & 29 unsupervised variants (24 benchmarked)
 ├── supervised.py               # XGBoost early-warning layer, TreeSHAP RCA & --holdout_kind
 ├── evaluate.py                 # Point-wise, fixed-FA event, RCA & OR/sum fusion evaluation
 ├── build_report.py             # Generates standalone interactive report.html
@@ -361,7 +361,7 @@ uav-anomaly-pca-benchmark/
 
 **Limitations:**
 - **Small sample size:** 36 labeled faulty flights (2–7 flights for minor classes), single seed (`SEED=0`); ±0.03 AUROC differences are within noise.
-- **Official defaults:** Deep baselines use official repo defaults without per-method hyperparameter search; one-line PyTorch ≥2 / PyG ≥2 patches applied (`patches/`); VQRAE runs its pure-PyTorch path.
+- **Official defaults:** Deep baselines use official repo defaults without per-method hyperparameter search; 2-line PyTorch ≥2 / PyG ≥2 patches applied (`patches/`); VQRAE runs its pure-PyTorch path.
 - **Budget operating point:** ≤2 FA event metrics reflect a fixed-FA operating point for fair comparison (validation-threshold metrics are also logged in `results/phys/summary.csv`).
 - **Missing airspeed:** Dropped due to being stuck at 0 in 34/47 flights; aircraft with healthy airspeed sensors should achieve even earlier engine-fault detection.
 
@@ -381,7 +381,7 @@ uav-anomaly-pca-benchmark/
 3. Dunia, R., Qin, S. J., Edgar, T. F., McAvoy, T. J. (1996). Identification of faulty sensors using principal component analysis. *AIChE J.* 42(10):2797–2812. doi:10.1002/aic.690421011
 4. Qin, S. J. (2003). Statistical process monitoring: basics and beyond. *J. Chemometrics* 17(8–9):480–502. doi:10.1002/cem.800
 5. Jackson, J. E., Mudholkar, G. S. (1979). Control Procedures for Residuals Associated With Principal Component Analysis. *Technometrics* 21(3):341–349. doi:10.1080/00401706.1979.10489779
-6. Jolliffe, I. T. (2002). *Principal Component Analysis*, 2nd ed.. Springer. doi:10.1007/b98835
+6. Jolliffe, I. T. (2002). *Principal Component Analysis*, 2nd ed. Springer. doi:10.1007/b98835
 7. Valle, S., Li, W., Qin, S. J. (1999). Selection of the Number of Principal Components. *Ind. Eng. Chem. Res.* 38(11):4389–4401. doi:10.1021/ie990110i
 8. Li, L., Das, S., Hansman, R. J., Palacios, R., Srivastava, A. N. (2015). Analysis of Flight Data Using Clustering Techniques for Detecting Abnormal Operations. *J. Aerosp. Inf. Syst.* 12(9):587–598. doi:10.2514/1.I010329
 9. Das, S., Matthews, B. L., Srivastava, A. N., Oza, N. C. (2010). Multiple kernel learning for heterogeneous anomaly detection. *KDD '10*, 47–56. doi:10.1145/1835804.1835813
@@ -390,7 +390,7 @@ uav-anomaly-pca-benchmark/
 12. Shrout, P. E., Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychol. Bull.* 86(2):420–428. doi:10.1037/0033-2909.86.2.420
 13. Koo, T. K., Li, M. Y. (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients. *J. Chiropr. Med.* 15(2):155–163. doi:10.1016/j.jcm.2016.02.012
 14. Beard, R. W., McLain, T. W. (2012). *Small Unmanned Aircraft: Theory and Practice*. Princeton Univ. Press. doi:10.1515/9781400840601
-15. Stevens, B. L., Lewis, F. L., Johnson, E. N. (2015). *Aircraft Control and Simulation*, 3rd ed.. Wiley. doi:10.1002/9781119174882
+15. Stevens, B. L., Lewis, F. L., Johnson, E. N. (2015). *Aircraft Control and Simulation*, 3rd ed. Wiley. doi:10.1002/9781119174882
 16. Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM TKDD* 6(4):15. doi:10.1145/2382577.2382579
 17. Chow, E. Y., Willsky, A. S. (1984). Analytical redundancy and the design of robust failure detection systems. *IEEE TAC* 29(7):603–614. doi:10.1109/TAC.1984.1103593
 18. Frank, P. M. (1990). Fault diagnosis in dynamic systems using analytical and knowledge-based redundancy. *Automatica* 26(3):459–474. doi:10.1016/0005-1098(90)90018-D

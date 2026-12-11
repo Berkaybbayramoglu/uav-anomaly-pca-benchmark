@@ -7,6 +7,7 @@ tamamıyla (arıza sonrası dahil) eğitilir. Çıktı bench.py ile aynı format
 import argparse
 import os
 import pickle
+import time
 
 import numpy as np
 import pandas as pd
@@ -38,7 +39,7 @@ def build_feats(z, r_pca, r_io, cols, resp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--holdout_kind", default=None)
-    ap.add_argument("--features", default="phys")
+    ap.add_argument("--features", default="phys", choices=["phys", "all", "phys_pruned", "phys_plus"])
     ap.add_argument("--sub", default="pca", choices=["pca", "spca"], help="artık üreten alt uzay modeli")
     a = ap.parse_args()
     fs = bench.FEATURES = a.features
@@ -85,7 +86,9 @@ def main():
         clf = xgb.XGBClassifier(n_estimators=400, max_depth=5, learning_rate=0.05, subsample=0.8,
                                 colsample_bytree=0.5, scale_pos_weight=(ytr == 0).sum() / max(1, ytr.sum()),
                                 tree_method="hist", n_jobs=-1, random_state=bench.SEED, eval_metric="logloss")
+        t0 = time.time()
         clf.fit(Xtr, ytr)
+        t_fit = time.time() - t0
         booster = clf.get_booster()
         for n in test:
             X, y, m = fl[n]
@@ -106,7 +109,7 @@ def main():
             per_flight[n] = dict(kind=m["kind"], t=X["t"].values.astype(np.float32), y=y, s_mean=s.astype(np.float32),
                                  s_max=s.astype(np.float32), t_fail=m["t_fail"], t_haz=bench.hazard_time(X, m["t_fail"]),
                                  thr={"mean": 0.5, "max": 0.5}, cols=prep.cols, attr=attr)
-        finfo.append(dict(fold=k, fit_s=0.0, n_train=len(ytr), n_feat=Xtr.shape[1]))
+        finfo.append(dict(fold=k, fit_s=t_fit, n_train=len(ytr), n_feat=Xtr.shape[1]))
         print(label, "fold", k, "done", flush=True)
     out = os.path.join(bench.RES, fs, f"{label}.pkl")
     os.makedirs(os.path.dirname(out), exist_ok=True)

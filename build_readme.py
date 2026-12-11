@@ -1,4 +1,4 @@
-"""results/report_data.json + results_v1/phys/summary.csv + report_template.html
+"""results/*/summary.csv + results/report_data.json + results_v1/phys/summary.csv + report_template.html
 -> docs/assets/{architecture,benchmark_auroc,flight_trace}.svg + README.md (EN default) + README.tr.md (TR).
 """
 import html
@@ -14,7 +14,19 @@ os.makedirs(ASSETS, exist_ok=True)
 
 with open(os.path.join(HERE, "results", "report_data.json"), encoding="utf-8") as f:
     D = json.load(f)
-S = {fs: {r["method"]: r for r in D[f"summary_{fs}"]} for fs in ["phys", "phys_plus", "phys_pruned", "all"]}
+
+
+def _load_summary(fs):
+    """Read full-precision floats from results/<fs>/summary.csv (avoids double-rounding)."""
+    csv_path = os.path.join(HERE, "results", fs, "summary.csv")
+    if os.path.exists(csv_path):
+        rows = pd.read_csv(csv_path).to_dict("records")
+    else:
+        rows = D[f"summary_{fs}"]
+    return {r["method"]: r for r in rows}
+
+
+S = {fs: _load_summary(fs) for fs in ["phys", "phys_plus", "phys_pruned", "all"]}
 phys = S["phys"]
 V1 = {r["method"]: r for r in pd.read_csv(os.path.join(HERE, "results_v1", "phys", "summary.csv")).to_dict("records")}
 with open(os.path.join(HERE, "report_template.html"), encoding="utf-8") as f:
@@ -23,7 +35,6 @@ with open(os.path.join(HERE, "report_template.html"), encoding="utf-8") as f:
 UNSUP = ["PCA-SPE", "SparsePCA", "KernelPCA", "NLPCA-AE", "S-NLPCA", "PCA-AAE", "IO-ARX", "IO-GRU",
          "GRU-Forecast", "LSTM-AE", "USAD", "TranAD", "MTAD-GAT", "GDN", "VQRAE"]
 TEMPORAL = ["GRU-Forecast", "LSTM-AE", "USAD", "TranAD", "MTAD-GAT", "GDN", "VQRAE"]
-PCA_SET = {"PCA-SPE", "SparsePCA", "KernelPCA", "NLPCA-AE", "S-NLPCA", "PCA-AAE"}
 
 KIND_TR = {"engine": "Motor", "aileron": "Aileron", "elevator": "Elevatör", "rudder": "Rudder"}
 KIND_EN = {"engine": "Engine", "aileron": "Aileron", "elevator": "Elevator", "rudder": "Rudder"}
@@ -104,10 +115,14 @@ def ks(r, k):
     return v.replace(" (nans)", "") if isinstance(v, str) else "–"
 
 
+def _esc(cell):
+    return str(cell).replace("|", "\\|")
+
+
 def table(head, rows, align=None):
     sep = align or ["---"] * len(head)
-    out = ["| " + " | ".join(head) + " |", "| " + " | ".join(sep) + " |"]
-    out += ["| " + " | ".join(str(c).replace("|", "\\|") for c in r) + " |" for r in rows]
+    out = ["| " + " | ".join(_esc(h) for h in head) + " |", "| " + " | ".join(sep) + " |"]
+    out += ["| " + " | ".join(_esc(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
 
 
@@ -145,6 +160,8 @@ def html2md(s):
 def ref_to_en(r):
     return (r.replace(" ve ark.", " et al.")
              .replace("Doktora tezi", "PhD thesis")
+             .replace("2. baskı.", "2nd ed.")
+             .replace("3. baskı.", "3rd ed.")
              .replace("2. baskı", "2nd ed.")
              .replace("3. baskı", "3rd ed."))
 
@@ -159,8 +176,8 @@ v12_list = [m for m in ["PCA-SPE", "SparsePCA", "S-NLPCA", "NLPCA-AE", "TranAD",
             if m in V1 and m in phys]
 
 dec_html = re.search(r'<table class="dec">.*?<tbody>(.*?)</tbody>', TPL, re.S).group(1)
-dec_rows_tr = [[html2md(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
-               for tr in re.findall(r"<tr>(.*?)</tr>", dec_html, re.S)]
+dec_rows_tr = [[html2md(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr_row, re.S)]
+               for tr_row in re.findall(r"<tr>(.*?)</tr>", dec_html, re.S)]
 refs_tr = [html2md(li) for li in re.findall(r"<li>(.*?)</li>", re.search(r'<ol class="refs">(.*?)</ol>', TPL, re.S).group(1), re.S)]
 refs_en = [ref_to_en(r) for r in refs_tr]
 
@@ -168,6 +185,10 @@ fin, sup, sn = phys["ENS_SUP-XGB|S-NLPCA"], phys["SUP-XGB"], phys["S-NLPCA"]
 pca_auc = f2(phys["PCA-SPE"]["AUROC"])
 all_auc = f2(S["all"]["PCA-SPE"]["AUROC"])
 tr = D["trace"]
+lead_s = tr["t_haz"] - tr["ENS_SUP-XGB|S-NLPCA"]["det"]
+spca_rca_en = pct(phys["SparsePCA"]["isolation_acc"], "en")
+spca_rca_tr = pct(phys["SparsePCA"]["isolation_acc"], "tr")
+eng_hold = phys["SUP-XGB_holdout-engine"]
 
 tot = {"sup": [0, 0], "un": [0, 0], "ens": [0, 0]}
 for k in ["engine", "aileron", "rudder", "elevator"]:
@@ -180,10 +201,9 @@ for k in ["engine", "aileron", "rudder", "elevator"]:
 
 
 # ==================================================================================================
-# SVG ASSET GENERATION (GitHub Dark-Card Aesthetic, generated live from results/report_data.json)
+# SVG ASSET GENERATION (GitHub Dark-Card Aesthetic, verified zero-overlap geometry)
 # ==================================================================================================
 def build_architecture_svg():
-    lead = tr["t_haz"] - tr["ENS_SUP-XGB|S-NLPCA"]["det"]
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="title desc">
   <title id="title">UAV Anomaly PCA Benchmark — Hybrid Fault Detection Architecture</title>
   <desc id="desc">3-layer UAV fault detection pipeline: Telemetry (392 channels, 10 Hz) passes through Layer 0 Physics-Aware Curation to 40 physical signals, then runs Layer 1 S-NLPCA (unsupervised novelty) and Layer 2 XGBoost + TreeSHAP (supervised early warning) in parallel, combined via OR Fusion.</desc>
@@ -212,10 +232,10 @@ def build_architecture_svg():
       .sans {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }}
       .mono {{ font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }}
       .h1 {{ font-size: 20px; font-weight: 700; fill: #f0f6fc; }}
-      .sub {{ font-size: 12.5px; fill: #8b949e; }}
-      .kicker {{ font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; }}
-      .ctitle {{ font-size: 14px; font-weight: 700; fill: #f0f6fc; }}
-      .cbody {{ font-size: 11.5px; fill: #9ca7b4; }}
+      .sub {{ font-size: 12px; fill: #8b949e; }}
+      .kicker {{ font-size: 10.5px; font-weight: 700; letter-spacing: 0.85px; }}
+      .ctitle {{ font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }}
+      .cbody {{ font-size: 11px; fill: #9ca7b4; }}
       .pill {{ font-size: 11px; font-weight: 700; }}
       .elabel {{ font-size: 10.5px; font-weight: 600; fill: #8b949e; }}
     </style>
@@ -225,114 +245,114 @@ def build_architecture_svg():
   <rect width="1200" height="500" rx="14" fill="url(#grid)" />
   <rect x="1.5" y="1.5" width="1197" height="497" rx="13" fill="none" stroke="url(#frame-grad)" stroke-width="1.5" />
 
-  <!-- Header -->
-  <text x="28" y="38" class="sans h1">UAV Fault Detection, Root Cause &amp; Early Warning</text>
-  <text x="28" y="57" class="sans sub">Hybrid Unsupervised + Supervised Pipeline · ALFA Fixed-Wing Dataset (47 Flights · 5-Fold Flight-Grouped CV)</text>
+  <!-- Header (wide clearance from KPI pills at x=648) -->
+  <text x="26" y="37" class="sans h1">UAV Fault Detection, Root Cause &amp; Early Warning</text>
+  <text x="26" y="56" class="sans sub">Hybrid Unsupervised + Supervised Pipeline · ALFA Dataset (47 Flights · 5-Fold CV)</text>
 
   <!-- KPI Pills -->
-  <g transform="translate(650, 20)">
+  <g transform="translate(648, 20)">
     <rect x="0" y="0" width="120" height="32" rx="16" fill="#132a3e" stroke="#38bdf8" stroke-opacity="0.55" />
     <text x="60" y="20" text-anchor="middle" class="mono pill" fill="#79c0ff">AUROC {f2(fin['AUROC'])}</text>
 
     <rect x="130" y="0" width="132" height="32" rx="16" fill="#132f28" stroke="#3fb950" stroke-opacity="0.55" />
-    <text x="196" y="20" text-anchor="middle" class="mono pill" fill="#56d364">23/23 ENGINE</text>
+    <text x="196" y="20" text-anchor="middle" class="mono pill" fill="#56d364">{ks(fin, 'engine').split(' ')[0]} ENGINE</text>
 
     <rect x="272" y="0" width="136" height="32" rx="16" fill="#2d2212" stroke="#d29922" stroke-opacity="0.55" />
     <text x="340" y="20" text-anchor="middle" class="mono pill" fill="#e3b341">{fin['B_haz_warned']} PRE-HAZARD</text>
 
-    <rect x="418" y="0" width="106" height="32" rx="16" fill="#271c3a" stroke="#a371f7" stroke-opacity="0.55" />
-    <text x="471" y="20" text-anchor="middle" class="mono pill" fill="#d2a8ff">{tot['ens'][0]}/{tot['ens'][1]} UNSEEN</text>
+    <rect x="418" y="0" width="108" height="32" rx="16" fill="#271c3a" stroke="#a371f7" stroke-opacity="0.55" />
+    <text x="472" y="20" text-anchor="middle" class="mono pill" fill="#d2a8ff">{tot['ens'][0]}/{tot['ens'][1]} UNSEEN</text>
   </g>
-  <line x1="28" y1="70" x2="1172" y2="70" stroke="#21262d" stroke-width="1" />
+  <line x1="26" y1="70" x2="1174" y2="70" stroke="#21262d" stroke-width="1" />
 
   <!-- Telemetry Card -->
-  <g transform="translate(28, 160)">
-    <rect width="166" height="148" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.4" />
-    <text x="16" y="25" class="mono kicker" fill="#8b949e">INPUT STREAM</text>
-    <text x="16" y="48" class="sans ctitle">UAV Telemetry</text>
-    <text x="16" y="72" class="mono cbody">36 ROS topics</text>
-    <text x="16" y="90" class="mono cbody">392 raw channels</text>
-    <text x="16" y="108" class="mono cbody">10 Hz aligned grid</text>
-    <rect x="14" y="119" width="138" height="20" rx="5" fill="#21262d" />
-    <text x="83" y="133" text-anchor="middle" class="mono" font-size="10.5" fill="#c9d1d9">36 faulty · 11 normal</text>
+  <g transform="translate(24, 158)">
+    <rect width="164" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.4" />
+    <text x="14" y="25" class="mono kicker" fill="#8b949e">INPUT STREAM</text>
+    <text x="14" y="48" class="sans ctitle">UAV Telemetry</text>
+    <text x="14" y="72" class="mono cbody">36 ROS topics</text>
+    <text x="14" y="90" class="mono cbody">392 raw channels</text>
+    <text x="14" y="108" class="mono cbody">10 Hz aligned grid</text>
+    <rect x="12" y="119" width="140" height="21" rx="5" fill="#21262d" />
+    <text x="82" y="133" text-anchor="middle" class="mono" font-size="10" fill="#c9d1d9">36 faulty · 11 normal</text>
   </g>
 
-  <line x1="194" y1="234" x2="228" y2="234" stroke="#58a6ff" stroke-width="2" marker-end="url(#ar-blue)" />
+  <line x1="188" y1="233" x2="216" y2="233" stroke="#58a6ff" stroke-width="2" marker-end="url(#ar-blue)" />
 
-  <!-- Layer 0 Card -->
-  <g transform="translate(232, 114)">
-    <rect width="268" height="240" rx="10" fill="#121e2b" stroke="#58a6ff" stroke-width="1.6" />
-    <text x="18" y="26" class="mono kicker" fill="#58a6ff">LAYER 0 · DATA CURATION</text>
-    <text x="18" y="48" class="sans ctitle">Physics-Aware Preprocessing</text>
-    <text x="18" y="76" class="sans cbody">✕  261 constant &amp; 7 exact duplicates</text>
-    <text x="18" y="98" class="sans cbody">✕  Frozen sensors (&gt;50% flights, e.g. airspeed)</text>
-    <text x="18" y="120" class="sans cbody">✕  Flight context (ICC ≈ 1: GPS, temp, baro)</text>
-    <text x="18" y="142" class="sans cbody">✕  Pilot override rc-in (target leakage)</text>
-    <text x="18" y="164" class="sans cbody">+  Roll &amp; pitch tracking errors (cmd − meas)</text>
-    <text x="18" y="186" class="sans cbody">✂  Trim mode transitions (5 s / 3 s) · Z-score</text>
-    <rect x="16" y="202" width="236" height="26" rx="6" fill="#1b324b" stroke="#58a6ff" stroke-opacity="0.6" />
-    <text x="134" y="219" text-anchor="middle" class="mono pill" fill="#79c0ff">→ 40 Clean Physical Signals</text>
+  <!-- Layer 0 Card (w=286, ample right padding for every line) -->
+  <g transform="translate(220, 114)">
+    <rect width="286" height="238" rx="10" fill="#121e2b" stroke="#58a6ff" stroke-width="1.6" />
+    <text x="16" y="26" class="mono kicker" fill="#58a6ff">LAYER 0 · DATA CURATION</text>
+    <text x="16" y="48" class="sans ctitle">Physics-Aware Preprocessing</text>
+    <text x="16" y="76" class="sans cbody">✕  261 constant &amp; 7 duplicate cols</text>
+    <text x="16" y="98" class="sans cbody">✕  Frozen sensors (&gt;50% flt, airspeed)</text>
+    <text x="16" y="120" class="sans cbody">✕  Flight context (ICC ≈ 1: GPS, baro)</text>
+    <text x="16" y="142" class="sans cbody">✕  Pilot override rc-in (leakage)</text>
+    <text x="16" y="164" class="sans cbody">+  Roll &amp; pitch tracking errors</text>
+    <text x="16" y="186" class="sans cbody">✂  Trim transitions (5s/3s) · Z-score</text>
+    <rect x="16" y="200" width="254" height="26" rx="6" fill="#1b324b" stroke="#58a6ff" stroke-opacity="0.6" />
+    <text x="143" y="217" text-anchor="middle" class="mono pill" fill="#79c0ff">→ 40 Clean Physical Signals</text>
   </g>
 
   <!-- Fork Arrows -->
-  <path d="M 500 198 C 526 198, 522 152, 546 152" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
-  <path d="M 500 272 C 526 272, 522 318, 546 318" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
+  <path d="M 506 196 C 526 196, 520 152, 536 152" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
+  <path d="M 506 270 C 526 270, 520 314, 536 314" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
 
-  <!-- Layer 1 Card (S-NLPCA) -->
-  <g transform="translate(550, 92)">
-    <rect width="290" height="126" rx="10" fill="#112228" stroke="#39c5cf" stroke-width="1.6" />
+  <!-- Layer 1 Card (S-NLPCA, w=304) -->
+  <g transform="translate(540, 90)">
+    <rect width="304" height="124" rx="10" fill="#112228" stroke="#39c5cf" stroke-width="1.6" />
     <text x="16" y="24" class="mono kicker" fill="#39c5cf">LAYER 1 · UNSUPERVISED NOVELTY</text>
     <text x="16" y="45" class="sans ctitle">S-NLPCA (Sparse Nonlinear PCA)</text>
-    <text x="16" y="67" class="mono cbody">AE 40 → 128 → 15–16 → 128 → 40 (tanh, L1)</text>
-    <text x="16" y="86" class="sans cbody">Trained strictly on normal flight segments</text>
-    <text x="16" y="106" class="sans cbody">RCA: per-signal reconstruction error · AUROC {f2(sn['AUROC'])}</text>
+    <text x="16" y="67" class="mono cbody">AE 40→128→15-16→128→40 (tanh, L1)</text>
+    <text x="16" y="86" class="sans cbody">Trained strictly on normal flights</text>
+    <text x="16" y="106" class="sans cbody">RCA: per-signal error · AUROC {f2(sn['AUROC'])}</text>
   </g>
 
-  <!-- Layer 2 Card (XGBoost) -->
-  <g transform="translate(550, 246)">
-    <rect width="290" height="142" rx="10" fill="#1c162b" stroke="#a371f7" stroke-width="1.6" />
+  <!-- Layer 2 Card (XGBoost, w=304) -->
+  <g transform="translate(540, 242)">
+    <rect width="304" height="142" rx="10" fill="#1c162b" stroke="#a371f7" stroke-width="1.6" />
     <text x="16" y="24" class="mono kicker" fill="#d2a8ff">LAYER 2 · SUPERVISED EARLY WARNING</text>
     <text x="16" y="45" class="sans ctitle">XGBoost + TreeSHAP</text>
-    <text x="16" y="67" class="mono cbody">~300 feats: raw + rolling + PCA-SPE + IO-ARX</text>
+    <text x="16" y="67" class="mono cbody">296 feats: raw, roll, PCA-SPE, ARX</text>
     <text x="16" y="86" class="sans cbody">400 trees · depth 5 · class-balanced</text>
-    <text x="16" y="106" class="sans cbody">Engine detection: {ks(sup, 'engine')} · AUROC {f2(sup['AUROC'])}</text>
-    <text x="16" y="126" class="sans cbody">RCA: TreeSHAP aggregated to 40 base signals</text>
+    <text x="16" y="106" class="sans cbody">Engine: {ks(sup, 'engine')} · AUROC {f2(sup['AUROC'])}</text>
+    <text x="16" y="126" class="sans cbody">RCA: TreeSHAP on 40 base signals</text>
   </g>
 
   <!-- Merge Arrows to OR Fusion -->
-  <path d="M 840 155 C 868 155, 868 214, 892 222" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
-  <text x="866" y="145" text-anchor="middle" class="mono elabel">s₁ / τ₁</text>
-  <path d="M 840 317 C 868 317, 868 258, 892 248" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
-  <text x="866" y="335" text-anchor="middle" class="mono elabel">s₂ / τ₂</text>
+  <path d="M 844 152 C 868 152, 868 214, 886 222" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
+  <text x="868" y="142" text-anchor="middle" class="mono elabel">s₁/τ₁</text>
+  <path d="M 844 313 C 868 313, 868 256, 886 248" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
+  <text x="868" y="331" text-anchor="middle" class="mono elabel">s₂/τ₂</text>
 
-  <!-- Decision Gate -->
-  <g transform="translate(896, 178)">
-    <rect width="124" height="112" rx="14" fill="#231c10" stroke="#d29922" stroke-width="2" />
-    <text x="62" y="26" text-anchor="middle" class="mono kicker" fill="#e3b341">OR FUSION</text>
-    <text x="62" y="54" text-anchor="middle" class="mono ctitle">max(s₁, s₂)</text>
-    <text x="62" y="76" text-anchor="middle" class="sans cbody">normalized by</text>
-    <text x="62" y="94" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">≤2 FA / 47 flt</text>
+  <!-- Decision Gate (w=134, exact formula max(s1/t1, s2/t2)) -->
+  <g transform="translate(890, 178)">
+    <rect width="134" height="112" rx="14" fill="#231c10" stroke="#d29922" stroke-width="2" />
+    <text x="67" y="26" text-anchor="middle" class="mono kicker" fill="#e3b341">OR FUSION</text>
+    <text x="67" y="54" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#f0f6fc">max(s₁/τ₁, s₂/τ₂)</text>
+    <text x="67" y="76" text-anchor="middle" class="sans cbody">fixed FA budget</text>
+    <text x="67" y="94" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">≤2 FA / 47 flt</text>
   </g>
 
-  <line x1="1020" y1="234" x2="1050" y2="234" stroke="#d29922" stroke-width="2.2" marker-end="url(#ar-amber)" />
+  <line x1="1024" y1="234" x2="1050" y2="234" stroke="#d29922" stroke-width="2.2" marker-end="url(#ar-amber)" />
 
-  <!-- Alarm Box -->
+  <!-- Alarm Box (dataset-wide median pre-hazard lead time) -->
   <g transform="translate(1054, 186)">
-    <rect width="118" height="96" rx="10" fill="#2d1418" stroke="#f85149" stroke-width="2" />
-    <text x="59" y="32" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#ff7b72">ALARM</text>
-    <text x="59" y="53" text-anchor="middle" class="mono" font-size="11.5" fill="#f0f6fc">score &gt; 1.0</text>
-    <rect x="10" y="64" width="98" height="22" rx="5" fill="#132f28" />
-    <text x="59" y="79" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#56d364">-{lead:.1f}s lead</text>
+    <rect width="122" height="96" rx="10" fill="#2d1418" stroke="#f85149" stroke-width="2" />
+    <text x="61" y="31" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#ff7b72">ALARM</text>
+    <text x="61" y="52" text-anchor="middle" class="mono" font-size="11.5" fill="#f0f6fc">score &gt; 1.0</text>
+    <rect x="8" y="64" width="106" height="22" rx="5" fill="#132f28" />
+    <text x="61" y="79" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#56d364">med {f2(fin['B_lead_med'], 1)}s lead</text>
   </g>
 
-  <!-- Active Retraining Feedback Loop -->
-  <path d="M 1113 282 L 1113 434 Q 1113 444 1103 444 L 354 444 Q 344 444 344 434 L 344 398 Q 344 388 354 388 L 544 388"
+  <!-- Active Retraining Feedback Loop (enters bottom center of Layer 2 cleanly) -->
+  <path d="M 1115 282 L 1115 432 Q 1115 442 1105 442 L 702 442 Q 692 442 692 432 L 692 390"
         fill="none" stroke="#d29922" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-amber)" />
-  <rect x="460" y="429" width="520" height="28" rx="14" fill="#161b22" stroke="#d29922" stroke-opacity="0.55" />
-  <text x="720" y="447" text-anchor="middle" class="mono" font-size="11" fill="#e3b341">If Layer 1 only triggers: Novel Anomaly → Label → Retrain Layer 2 (XGBoost)</text>
+  <rect x="742" y="427" width="336" height="28" rx="14" fill="#161b22" stroke="#d29922" stroke-opacity="0.55" />
+  <text x="910" y="445" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">Layer 1 only → Novel Fault → Label → Retrain L2</text>
 
   <!-- Footer -->
-  <text x="28" y="484" class="mono" font-size="10.5" fill="#6e7681">Zero point-adjustment · Official SOTA repos: TranAD, GDN, MTAD-GAT, Bi-VQRAE, USAD · Fully reproducible on CPU/GPU (Linux/macOS/Windows)</text>
+  <text x="26" y="484" class="mono" font-size="10.5" fill="#6e7681">Zero point-adjustment · Official SOTA repos: TranAD, GDN, MTAD-GAT, Bi-VQRAE, USAD · Cross-platform CPU/GPU (Linux/macOS/Windows)</text>
 </svg>
 """
     with open(os.path.join(ASSETS, "architecture.svg"), "w", encoding="utf-8") as f:
@@ -340,10 +360,9 @@ def build_architecture_svg():
 
 
 def build_benchmark_svg():
-    # Select representative methods across all families + naive 124-col baseline
     items = [
         ("SUP-XGB (Supervised)", phys["SUP-XGB"], "sup"),
-        ("ENS_SUP-XGB|S-NLPCA (Final)", phys["ENS_SUP-XGB|S-NLPCA"], "hyb"),
+        ("XGBoost OR S-NLPCA (Final)", phys["ENS_SUP-XGB|S-NLPCA"], "hyb"),
         ("S-NLPCA (Best Unsup.)", phys["S-NLPCA"], "pca"),
         ("NLPCA-AE", phys["NLPCA-AE"], "pca"),
         ("TranAD (Official)", phys["TranAD"], "deep"),
@@ -362,10 +381,10 @@ def build_benchmark_svg():
     items.sort(key=lambda x: -x[1]["AUROC"])
     colors = {"sup": "#3fb950", "hyb": "#e3b341", "pca": "#58a6ff", "deep": "#a371f7", "base": "#8b949e"}
 
-    W, H = 760, 490
-    x0, bar_w, y0, row_h = 208, 430, 88, 23
+    W, H = 760, 514
+    x0, bar_w, y0, row_h = 216, 420, 88, 23
     lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="AUROC benchmark comparison across PCA-family, deep time-series, and hybrid models">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Point-wise AUROC comparison across representative PCA-family, deep time-series, and hybrid models">',
         '  <defs><style>',
         '    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }',
         '    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }',
@@ -373,7 +392,6 @@ def build_benchmark_svg():
         f'  <rect width="{W}" height="{H}" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.2" />',
         '  <text x="22" y="32" class="sans" font-size="16" font-weight="700" fill="#f0f6fc">Point-Wise AUROC Across Model Families (No Point-Adjustment)</text>',
         '  <text x="22" y="50" class="sans" font-size="11.5" fill="#8b949e">ALFA 47 flights · 5-fold flight-grouped CV · Right column shows ≤5 s detection rate at ≤2 FA flights</text>',
-        # Legend
         '  <g transform="translate(22, 62)" class="sans" font-size="11" fill="#c9d1d9">',
         '    <rect x="0" y="0" width="10" height="10" rx="2" fill="#3fb950" /><text x="15" y="9">Supervised</text>',
         '    <rect x="88" y="0" width="10" height="10" rx="2" fill="#e3b341" /><text x="103" y="9">Final Hybrid</text>',
@@ -382,14 +400,13 @@ def build_benchmark_svg():
         '    <rect x="408" y="0" width="10" height="10" rx="2" fill="#8b949e" /><text x="423" y="9">Naive 124-Col Baseline</text>',
         '  </g>',
     ]
-    # Vertical gridlines for 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 (axis spans 0.45..1.00)
     lo, hi = 0.45, 1.00
     for tick in [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]:
         tx = x0 + (tick - lo) / (hi - lo) * bar_w
         dash = ' stroke-dasharray="3 3"' if tick == 0.5 else ''
         col = "#484f58" if tick == 0.5 else "#21262d"
         lines.append(f'  <line x1="{tx:.1f}" y1="{y0 - 6}" x2="{tx:.1f}" y2="{y0 + len(items) * row_h}" stroke="{col}" stroke-width="1"{dash} />')
-        lines.append(f'  <text x="{tx:.1f}" y="{y0 + len(items) * row_h + 15}" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">{tick:.1f}</text>')
+        lines.append(f'  <text x="{tx:.1f}" y="{y0 + len(items) * row_h + 16}" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">{tick:.1f}</text>')
 
     for idx, (label, r, cat) in enumerate(items):
         y = y0 + idx * row_h
@@ -403,7 +420,7 @@ def build_benchmark_svg():
         lines.append(f'  <text x="{x0 + bw + 7:.1f}" y="{y + 13}" class="mono" font-size="11" font-weight="600" fill="#f0f6fc">{auc:.2f}</text>')
         lines.append(f'  <text x="{W - 18}" y="{y + 13}" text-anchor="end" class="mono" font-size="10.5" fill="#8b949e">≤5s: {d5}</text>')
 
-    lines.append(f'  <text x="{W - 18}" y="{H - 10}" text-anchor="end" class="mono" font-size="10" fill="#6e7681">Chance level = 0.50 · Generated from results/report_data.json</text>')
+    lines.append(f'  <text x="{W - 18}" y="{H - 12}" text-anchor="end" class="mono" font-size="10" fill="#6e7681">Chance level = 0.50 · 16 representative models from results/*/summary.csv</text>')
     lines.append('</svg>')
     with open(os.path.join(ASSETS, "benchmark_auroc.svg"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -412,7 +429,6 @@ def build_benchmark_svg():
 def build_trace_svg():
     W, H = 760, 490
     t_haz = tr["t_haz"]
-    lead = t_haz - tr["ENS_SUP-XGB|S-NLPCA"]["det"]
     tmin, tmax = -15.0, 14.7
 
     def panel_svg(series, title, subtitle, y_top, h_box, line_col, det_t, det_label, shade_lead=False):
@@ -433,44 +449,36 @@ def build_trace_svg():
             f'  <text x="30" y="{y_top + 20}" class="sans" font-size="13" font-weight="700" fill="#f0f6fc">{title}</text>',
             f'  <text x="{W - 30}" y="{y_top + 20}" text-anchor="end" class="mono" font-size="10.5" fill="#8b949e">{subtitle}</text>',
         ]
-        # Lead-time green shaded region
         if shade_lead:
             lx1, lx2 = sx(det_t), sx(t_haz)
             out.append(f'  <rect x="{lx1:.1f}" y="{yT}" width="{lx2 - lx1:.1f}" height="{yB - yT}" fill="#3fb950" fill-opacity="0.14" />')
-            out.append(f'  <text x="{(lx1 + lx2) / 2:.1f}" y="{yT + 15}" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#56d364">+{lead:.1f}s PRE-HAZARD LEAD</text>')
+            out.append(f'  <text x="{(lx1 + lx2) / 2:.1f}" y="{yT + 15}" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#56d364">{lead_s:.1f}s PRE-HAZARD LEAD</text>')
 
-        # Axes ticks
         for tk in [-15, -10, -5, 0, 5, 10]:
             tx = sx(tk)
             out.append(f'  <line x1="{tx:.1f}" y1="{yT}" x2="{tx:.1f}" y2="{yB}" stroke="#21262d" stroke-width="1" />')
             out.append(f'  <text x="{tx:.1f}" y="{yB + 14}" text-anchor="middle" class="mono" font-size="9.5" fill="#8b949e">{tk}s</text>')
         out.append(f'  <line x1="{xL}" y1="{yB}" x2="{xR}" y2="{yB}" stroke="#30363d" />')
 
-        # Threshold horizontal line
         ty = sy(thr)
         out.append(f'  <line x1="{xL}" y1="{ty:.1f}" x2="{xR}" y2="{ty:.1f}" stroke="#d29922" stroke-width="1.2" stroke-dasharray="4 3" />')
         out.append(f'  <text x="{xL + 4}" y="{ty - 4:.1f}" class="mono" font-size="9.5" fill="#e3b341">budget thr ({thr:.2f})</text>')
 
-        # Fault onset vertical line (t=0)
         fx = sx(0.0)
         out.append(f'  <line x1="{fx:.1f}" y1="{yT}" x2="{fx:.1f}" y2="{yB}" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="3 3" />')
         out.append(f'  <text x="{fx - 4:.1f}" y="{yT + 11}" text-anchor="end" class="mono" font-size="9.5" fill="#c9d1d9">fault 0s</text>')
 
-        # Hazard vertical line (t=9.2s)
         hx = sx(t_haz)
         out.append(f'  <line x1="{hx:.1f}" y1="{yT}" x2="{hx:.1f}" y2="{yB}" stroke="#f85149" stroke-width="1.5" stroke-dasharray="4 3" />')
         out.append(f'  <text x="{hx + 4:.1f}" y="{yT + 11}" class="mono" font-size="9.5" font-weight="700" fill="#ff7b72">hazard {t_haz}s</text>')
 
-        # Score polyline
         poly = " ".join(f"{sx(t):.1f},{sy(v):.1f}" for t, v in pts)
         out.append(f'  <polyline fill="none" stroke="{line_col}" stroke-width="2.1" points="{poly}" />')
 
-        # Detection marker
         dx = sx(det_t)
         out.append(f'  <circle cx="{dx:.1f}" cy="{ty:.1f}" r="4.5" fill="{line_col}" stroke="#0d1117" stroke-width="1.5" />')
-        lbl_x = dx + 7 if det_t < 6 else dx - 7
-        anchor = "start" if det_t < 6 else "end"
-        out.append(f'  <text x="{lbl_x:.1f}" y="{ty + 14:.1f}" text-anchor="{anchor}" class="mono" font-size="10" font-weight="700" fill="{line_col}">{det_label}</text>')
+        # Place label to the right of marker (open dark area below rising score curve)
+        out.append(f'  <text x="{dx + 8:.1f}" y="{ty + 14:.1f}" text-anchor="start" class="mono" font-size="10" font-weight="700" fill="{line_col}">{det_label}</text>')
         return out
 
     lines = [
@@ -486,13 +494,13 @@ def build_trace_svg():
     lines += panel_svg(
         tr["S-NLPCA"],
         "Layer 1 · S-NLPCA (Unsupervised)",
-        "Detects at +9.5 s (0.3 s after hazard)",
+        f"Detects at +{tr['S-NLPCA']['det']} s ({tr['S-NLPCA']['det'] - t_haz:.1f} s after hazard)",
         62, 190, "#58a6ff", tr["S-NLPCA"]["det"], f"alarm +{tr['S-NLPCA']['det']}s", False
     )
     lines += panel_svg(
         tr["ENS_SUP-XGB|S-NLPCA"],
         "Final Hybrid · XGBoost OR S-NLPCA",
-        f"Detects at +{tr['ENS_SUP-XGB|S-NLPCA']['det']} s ({lead:.1f} s before hazard)",
+        f"Detects at +{tr['ENS_SUP-XGB|S-NLPCA']['det']} s ({lead_s:.1f} s before hazard)",
         266, 196, "#3fb950", tr["ENS_SUP-XGB|S-NLPCA"]["det"], f"alarm +{tr['ENS_SUP-XGB|S-NLPCA']['det']}s", True
     )
     lines.append(f'  <text x="{W - 22}" y="{H - 10}" text-anchor="end" class="mono" font-size="10" fill="#6e7681">Standalone XGBoost triggers at +{tr["SUP-XGB"]["det"]} s · Generated from results/report_data.json</text>')
@@ -523,7 +531,7 @@ sup_tbl_tr = table(MHEAD_TR, [mrow(m, phys[m], "tr", m == "ENS_SUP-XGB|S-NLPCA")
 prog_tbl_en = table(
     ["Stage", "AUROC", "Engine Detection", "Pre-Hazard Warning", "≤5 s Detection"],
     [
-        ["1. Naive baseline: all 124 columns + `PCA-SPE`", f2(S["all"]["PCA-SPE"]["AUROC"]), ks(S["all"]["PCA-SPE"], "engine"), S["all"]["PCA-SPE"]["B_haz_warned"], pct(S["all"]["PCA-SPE"]["B_det5"], "en")],
+        ["1. Naive baseline: all 124 columns + `PCA-SPE`", all_auc, ks(S["all"]["PCA-SPE"], "engine"), S["all"]["PCA-SPE"]["B_haz_warned"], pct(S["all"]["PCA-SPE"]["B_det5"], "en")],
         ["2. Physics curation: context, leakage, frozen sensors removed (`PCA-SPE`)", pca_auc, ks(phys["PCA-SPE"], "engine"), phys["PCA-SPE"]["B_haz_warned"], pct(phys["PCA-SPE"]["B_det5"], "en")],
         ["3. Best unsupervised detector: `S-NLPCA`", f2(sn["AUROC"]), ks(sn, "engine"), sn["B_haz_warned"], pct(sn["B_det5"], "en")],
         ["4. Best deep time-series baseline: `TranAD` (official code)", f2(phys["TranAD"]["AUROC"]), ks(phys["TranAD"], "engine"), phys["TranAD"]["B_haz_warned"], pct(phys["TranAD"]["B_det5"], "en")],
@@ -536,7 +544,7 @@ prog_tbl_en = table(
 prog_tbl_tr = table(
     ["Adım", "AUROC", "Motor Tespiti", "Hata Öncesi Uyarı", "≤5 s Tespit"],
     [
-        ["1. Naif başlangıç: tüm 124 sütun + `PCA-SPE`", f2(S["all"]["PCA-SPE"]["AUROC"]), ks(S["all"]["PCA-SPE"], "engine"), S["all"]["PCA-SPE"]["B_haz_warned"], pct(S["all"]["PCA-SPE"]["B_det5"], "tr")],
+        ["1. Naif başlangıç: tüm 124 sütun + `PCA-SPE`", all_auc, ks(S["all"]["PCA-SPE"], "engine"), S["all"]["PCA-SPE"]["B_haz_warned"], pct(S["all"]["PCA-SPE"]["B_det5"], "tr")],
         ["2. Veri kürasyonu: bağlam, sızıntı, donmuş sensör temizlendi (`PCA-SPE`)", pca_auc, ks(phys["PCA-SPE"], "engine"), phys["PCA-SPE"]["B_haz_warned"], pct(phys["PCA-SPE"]["B_det5"], "tr")],
         ["3. En iyi denetimsiz dedektör: `S-NLPCA`", f2(sn["AUROC"]), ks(sn, "engine"), sn["B_haz_warned"], pct(sn["B_det5"], "tr")],
         ["4. En iyi derin zaman serisi modeli: `TranAD` (resmî kod)", f2(phys["TranAD"]["AUROC"]), ks(phys["TranAD"], "engine"), phys["TranAD"]["B_haz_warned"], pct(phys["TranAD"]["B_det5"], "tr")],
@@ -575,6 +583,17 @@ hold_tbl_tr = table(
     ["Test Edilen Arıza", "XGBoost (Görmüş)", "XGBoost (Hiç Görmemiş)", "S-NLPCA Tek Başına", "Hibrit VEYA (XGB Görmemiş)"],
     hold_rows_tr,
     ["---", ":---:", ":---:", ":---:", ":---:"],
+)
+
+funnel_tbl_en = table(
+    ["Raw Numeric", "Non-Constant", "Deduplicated", "Merging `|r| > 0.99`", "Physical Set (`phys`)", "PCA (95% Var.)"],
+    [["**392**", "**131** (261 const)", "**124**", "**77**", "**40** (context, leakage, frozen removed)", "**15–16**"]],
+    [":---:"] * 6,
+)
+funnel_tbl_tr = table(
+    ["Ham Sayısal", "Sabit Olmayan", "Kopyasız", "`|r| > 0.99` Birleşince", "Fiziksel Küme (`phys`)", "PCA (%95 Varyans)"],
+    [["**392**", "**131** (261 sabit)", "**124**", "**77**", "**40** (bağlam, sızıntı, donmuş ✕)", "**15–16**"]],
+    [":---:"] * 6,
 )
 
 fs_tbl_en = table(
@@ -622,12 +641,12 @@ dumb_tbl_tr = table(
 )
 
 rca_tbl_en = table(
-    ["Fault Type", "S-NLPCA (Reconstruction)", "Sparse PCA (89% Acc.)", "XGBoost (TreeSHAP)"],
+    ["Fault Type", "S-NLPCA (Reconstruction)", f"Sparse PCA ({spca_rca_en} Acc.)", "XGBoost (TreeSHAP)"],
     [[KIND_EN[k]] + ["<br>".join(f"`{c}` ({n})" for c, n in D["rca"][m][k][:3]) for m in ["S-NLPCA", "SparsePCA", "SUP-XGB"]]
      for k in ["engine", "aileron", "elevator", "rudder"]],
 )
 rca_tbl_tr = table(
-    ["Arıza Tipi", "S-NLPCA (Yeniden Yapılandırma)", "Sparse PCA (%89 Doğruluk)", "XGBoost (TreeSHAP)"],
+    ["Arıza Tipi", "S-NLPCA (Yeniden Yapılandırma)", f"Sparse PCA ({spca_rca_tr} Doğruluk)", "XGBoost (TreeSHAP)"],
     [[KIND_TR[k]] + ["<br>".join(f"`{c}` ({n})" for c, n in D["rca"][m][k][:3]) for m in ["S-NLPCA", "SparsePCA", "SUP-XGB"]]
      for k in ["engine", "aileron", "elevator", "rudder"]],
 )
@@ -690,7 +709,6 @@ dec_tbl_tr = table(["Karar", "Dayanak", "Tür"], dec_rows_tr)
 
 ref_md_en = "\n".join(f"{i}. {r}" for i, r in enumerate(refs_en, 1))
 ref_md_tr = "\n".join(f"{i}. {r}" for i, r in enumerate(refs_tr, 1))
-lead_s = tr["t_haz"] - tr["ENS_SUP-XGB|S-NLPCA"]["det"]
 
 
 # ==================================================================================================
@@ -704,7 +722,7 @@ README_EN = f"""<div align="center">
 
 ### PCA-Family Subspace Methods vs. Deep Time-Series Detectors for UAV Fault Detection, Root Cause Analysis & Early Warning
 
-**Rigorous benchmark of 24 unsupervised detectors (5 official SOTA GitHub repos) + supervised XGBoost & TreeSHAP OR-fusion on 47 real autonomous flights (CMU ALFA dataset) — with zero point-adjustment inflation.**
+**Rigorous benchmark of {len(methods)} unsupervised detectors (5 official SOTA GitHub repos) + supervised XGBoost & TreeSHAP OR-fusion on 47 real autonomous flights (CMU ALFA dataset) — with zero point-adjustment inflation.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt)
@@ -725,10 +743,10 @@ README_EN = f"""<div align="center">
 
 Most multivariate time-series anomaly detection papers report near-perfect F1 scores using **point-adjustment** and uncurated benchmarks that hide real-world sensor failures. When deployed on real fixed-wing UAV telemetry (**CMU AirLab ALFA**, 47 autonomous flights, 392 raw channels), four critical truths emerge:
 
-- **Data curation beats deep architecture hype.** Stripping flight-context channels (`ICC ≈ 1`), target-leaking pilot overrides (`rc-in`), and a **hidden frozen airspeed sensor (`0` in 34/47 flights)** lifts simple `PCA-SPE` AUROC from **{all_auc} → {pca_auc}** and engine-failure detection from **0/23 → 14/23**.
+- **Data curation beats deep architecture hype.** Stripping flight-context channels (`ICC ≈ 1`), target-leaking pilot overrides (`rc-in`), and a **hidden frozen airspeed sensor (`0` in 34/47 flights)** lifts simple `PCA-SPE` AUROC from **{all_auc} → {pca_auc}** and engine-failure detection from **0/23 → {ks(phys['PCA-SPE'], 'engine').split(' ')[0]}**.
 - **Simple nonlinear subspaces rival heavy SOTA transformers & GNNs.** Under strict 5-fold flight-grouped CV with **no point-adjustment**, **S-NLPCA ({f2(sn['AUROC'])} AUROC)** and **NLPCA-AE ({f2(phys['NLPCA-AE']['AUROC'])})** outperform official implementations of **TranAD ({f2(phys['TranAD']['AUROC'])})**, **MTAD-GAT ({f2(phys['MTAD-GAT']['AUROC'])})**, **GDN ({f2(phys['GDN']['AUROC'])})**, **USAD ({f2(phys['USAD']['AUROC'])})**, and **VQRAE ({f2(phys['VQRAE']['AUROC'])})**.
-- **Supervised models are fast, but blind to unseen faults.** `XGBoost` detects **23/23 engine failures in 0.9 s** (AUROC **{f2(sup['AUROC'])}**), yet drops to **{tot['sup'][0]}/{tot['sup'][1]}** when tested on held-out unseen fault classes.
-- **Hybrid OR-fusion (`XGBoost OR S-NLPCA`) gives the best of both worlds:** **{f2(fin['AUROC'])} AUROC**, **23/23 engine detection ({ks(fin, 'engine').split(' ')[1].strip('()')})**, **{fin['B_haz_warned']} pre-hazard warnings** (median **{f2(fin['B_lead_med'], 1)} s** before ≥10 m altitude loss), and **{tot['ens'][0]}/{tot['ens'][1]}** unseen fault detection — plus **89% root-cause isolation accuracy** with Sparse PCA.
+- **Supervised models are fast, but blind to unseen faults.** `XGBoost` detects **{ks(sup, 'engine')}** engine failures (AUROC **{f2(sup['AUROC'])}**), yet drops to **{tot['sup'][0]}/{tot['sup'][1]}** when tested on held-out unseen fault classes.
+- **Hybrid OR-fusion (`XGBoost OR S-NLPCA`) gives the best of both worlds:** **{f2(fin['AUROC'])} AUROC**, **{ks(fin, 'engine')}** engine detection, **{fin['B_haz_warned']} pre-hazard warnings** (median **{f2(fin['B_lead_med'], 1)} s** before ≥10 m altitude loss), and **{tot['ens'][0]}/{tot['ens'][1]}** unseen fault detection — plus **{spca_rca_en} root-cause isolation accuracy** with Sparse PCA.
 
 ---
 
@@ -738,22 +756,22 @@ Most multivariate time-series anomaly detection papers report near-perfect F1 sc
   <tr>
     <td width="50%">
       <a href="docs/assets/benchmark_auroc.svg">
-        <img src="docs/assets/benchmark_auroc.svg" alt="AUROC Benchmark Across 24 Unsupervised & Hybrid Models" width="100%" />
+        <img src="docs/assets/benchmark_auroc.svg" alt="AUROC Benchmark Across Representative Unsupervised & Hybrid Models" width="100%" />
       </a>
       <br />
-      <sub><strong>AUROC Across Model Families</strong> — Point-wise AUROC (zero point-adjustment) across PCA-family subspaces, official deep time-series baselines, and the final hybrid model.</sub>
+      <sub><strong>AUROC Across Model Families</strong> — Point-wise AUROC (zero point-adjustment) across representative PCA-family subspaces, official deep time-series baselines, and the final hybrid model.</sub>
     </td>
     <td width="50%">
       <a href="docs/assets/flight_trace.svg">
         <img src="docs/assets/flight_trace.svg" alt="Engine Failure Early Warning Case Study Trace" width="100%" />
       </a>
       <br />
-      <sub><strong>Pre-Hazard Early Warning Trace</strong> — On engine failure <code>{D['flight'].replace('carbonZ_', '')}</code>, S-NLPCA triggers at +9.5 s (after hazard), while Hybrid OR-fusion warns at <strong>+0.8 s ({lead_s:.1f} s before ≥10 m altitude loss)</strong>.</sub>
+      <sub><strong>Pre-Hazard Early Warning Trace</strong> — On engine failure <code>{D['flight'].replace('carbonZ_', '')}</code>, S-NLPCA triggers at +{tr['S-NLPCA']['det']} s (after hazard), while Hybrid OR-fusion warns at <strong>+{tr['ENS_SUP-XGB|S-NLPCA']['det']} s ({lead_s:.1f} s before ≥10 m altitude loss)</strong>.</sub>
     </td>
   </tr>
 </table>
 
-> Want interactive hover charts and full score traces? Open [`report.html`](report.html) directly in your browser — precomputed results are already included in `results/`.
+> Want interactive hover charts and full score traces? Clone or download the repo and open [`report.html`](report.html) locally in any browser — precomputed results are already included in `results/`.
 
 ---
 
@@ -789,7 +807,7 @@ bash scripts/setup_repos.sh
 python eda.py
 python icc_context.py
 
-# 4. Run unsupervised benchmark (all 24 variants, or pick specific methods)
+# 4. Run unsupervised benchmark (all {len(methods)} variants, or pick specific methods)
 python bench.py --features phys --methods PCA-SPE SparsePCA S-NLPCA TranAD
 
 # 5. Run supervised XGBoost + TreeSHAP & leave-one-fault-type-out generalization tests
@@ -800,13 +818,13 @@ python supervised.py --features phys --holdout_kind engine
 python evaluate.py --features phys
 ```
 
-Or run the entire v2/v3 benchmark suite sequentially (~2 hours on an 8 GB VRAM GPU; CPU fallback supported):
+Or run the entire v2/v3 benchmark suite sequentially (~2 hours on an 8 GB VRAM GPU; CPU fallback supported; on Windows run `.sh` scripts via **WSL or Git Bash**):
 
 ```bash
-bash run_v3.sh
+FORCE=--force bash run_v3.sh                  # --force overwrites precomputed results/*/*.pkl
 ```
 
-> **Note:** `torch-geometric` in `requirements.txt` is only required if you run **GDN**.
+> **Note:** `torch-geometric` in `requirements.txt` is only required if you run **GDN**; `matplotlib` and `seaborn` are imported by upstream official repos (`GDN`, `USAD`).
 
 ---
 
@@ -826,8 +844,8 @@ Two independent layers run in parallel on the **40 curated physical signals** (`
 | --- | --- | --- | --- |
 | **Layer 0 · Curation** | Leakage-free feature cleaning | Fitted per fold on training flights only; removes 261 constant, 7 duplicate, >50%-frozen sensors, flight context (`ICC ≈ 1`), and `rc-in` pilot override; adds roll/pitch tracking errors; trims 5 s / 3 s mode transitions; z-scored (`[-10, 10]`). | — |
 | **Layer 1 · S-NLPCA** | Unsupervised novelty detector | Kramer (1991) bottleneck autoencoder (`40 → 128 → 15–16 → 128 → 40`, `tanh`, L1 latent `1e-3` + weight `1e-4`), trained strictly on normal flights. Validation median/IQR normalized squared error + 1 s causal MA. | Per-signal reconstruction error (`{pct(sn['isolation_acc'], 'en')}` LOO fault isolation) |
-| **Layer 2 · XGBoost** | Supervised early warning | 400 trees, depth 5, `lr=0.05`, class-balanced. Inputs (~300): raw signals, 1 s mean, 2 s std, 1 s delta, PCA-SPE squared residuals, and IO-ARX (`command → response`) residuals. 0.5 s causal MA. | TreeSHAP summed back to the 40 base physical signals (`{pct(sup['isolation_acc'], 'en')}` isolation) |
-| **OR Fusion Gate** | Unified alarm & active loop | `max(s₁/τ₁, s₂/τ₂) > 1`. Each threshold τ set at ≤2 FA flights. Alarms fired **only by Layer 1** flag novel fault types for labeling and Layer 2 retraining. | Both attributions preserved |
+| **Layer 2 · XGBoost** | Supervised early warning | 400 trees, depth 5, `lr=0.05`, class-balanced. Inputs (296 features: `6×40 + 2×28`): raw signals, 1 s mean, 2 s std, 1 s delta, PCA-SPE squared residuals & 1 s mean, and IO-ARX (`command → response`) residuals & 1 s squared mean. 0.5 s causal MA. | TreeSHAP summed back to the 40 base physical signals (`{pct(sup['isolation_acc'], 'en')}` isolation) |
+| **OR Fusion Gate** | Unified alarm & active loop | `max(s₁/τ₁, s₂/τ₂) > 1`. Each threshold τ set at ≤2 FA flights. Alarms fired **only by Layer 1** flag novel fault types for labeling and Layer 2 retraining. | Primary layer in fusion `.pkl`; full per-layer RCA in `S-NLPCA.pkl` & `SUP-XGB.pkl` |
 
 ### Supervised & Hybrid Fusion Performance
 
@@ -835,15 +853,15 @@ Two independent layers run in parallel on the **40 curated physical signals** (`
 
 ### Unseen Fault-Type Generalization (Leave-One-Fault-Kind-Out Holdout)
 
-Each row completely removes that fault class from XGBoost's training set and evaluates on normal flights + the unseen fault class:
+Each row completely removes that fault class from XGBoost's training set and evaluates at ≤2 FA on normal flights + the held-out fault class (the `S-NLPCA Alone` reference column is from the full 47-flight benchmark):
 
 {hold_tbl_en}
 
-> **Key takeaway:** Standalone XGBoost collapses on unseen engine failures (`8/23` at `10.7 s`), whereas OR-fusion with unsupervised S-NLPCA recovers detection to **`{tot['ens'][0]}/{tot['ens'][1]}`** overall while keeping **`23/23 (1.2 s)`** on known engine failures and **`{fin['B_haz_warned']}`** pre-hazard warnings.
+> **Key takeaway:** Standalone XGBoost collapses on unseen engine failures (`{ks(eng_hold, 'engine')}`), whereas OR-fusion with unsupervised S-NLPCA recovers detection to **`{tot['ens'][0]}/{tot['ens'][1]}`** overall while keeping **`{ks(fin, 'engine')}`** on known engine failures and **`{fin['B_haz_warned']}`** pre-hazard warnings.
 
 ---
 
-## Full Unsupervised Benchmark (24 Models)
+## Full Unsupervised Benchmark ({len(methods)} Models)
 
 Physical feature set (`phys`, 40 signals), sorted by point-wise AUROC (no point-adjustment). Event columns evaluated at ≤2 false-alarm flights out of 47 (`detected/total (median delay)`):
 
@@ -865,7 +883,7 @@ Top-3 most frequently attributed physical signals (in top-5 post-fault attributi
 
 {rca_tbl_en}
 
-All three detectors recover the true physical fault chain — e.g., on engine failure, the autopilot saturates throttle (`vfr_hud/throttle`, `rc-out/channels2`) while climb/groundspeed collapse. **Sparse PCA achieves the highest fault-type isolation accuracy ({pct(phys['SparsePCA']['isolation_acc'], 'en')})**, making it a strong explainability companion to Layer 1.
+All three detectors recover the true physical fault chain — e.g., on engine failure, the autopilot saturates throttle (`vfr_hud/throttle`, `rc-out/channels2`) while climb/groundspeed collapse. **Sparse PCA achieves the highest fault-type isolation accuracy ({spca_rca_en})**, making it a strong explainability companion to Layer 1.
 
 ---
 
@@ -877,9 +895,7 @@ During our ICC context audit, we discovered a major hidden defect in ALFA: **the
 
 ### Feature Reduction Funnel & Curation Ablation
 
-| Raw Numeric | Non-Constant | Deduplicated | Merging `|r| > 0.99` | Physical Set (`phys`) | PCA (95% Var.) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **392** | **131** (261 const) | **124** | **77** | **40** (context, leakage, frozen removed) | **15–16** |
+{funnel_tbl_en}
 
 {fs_tbl_en}
 
@@ -920,13 +936,13 @@ During our ICC context audit, we discovered a major hidden defect in ALFA: **the
 ```text
 uav-anomaly-pca-benchmark/
 ├── docs/assets/                # Auto-generated architecture, AUROC & flight-trace SVGs
-├── patches/                    # 1-line compatibility patches: GDN (PyG>=2) & TranAD (PyTorch>=2)
+├── patches/                    # 2-line compatibility patches: GDN (PyG>=2) & TranAD (PyTorch>=2)
 ├── scripts/
 │   ├── download_data.sh        # Downloads CMU ALFA processed CSV dataset (CC0)
 │   └── setup_repos.sh          # Clones 5 official SOTA repos at pinned commits & applies patches
 ├── alfa_loader.py              # Aligns 36 ROS topics to 10 Hz uniform grid & extracts fault onset
 ├── eda.py & icc_context.py     # Feature reduction funnel, PCA variance & ICC flight-context audit
-├── bench.py                    # Feature sets, curation & all 24 unsupervised detectors
+├── bench.py                    # Feature sets, curation & 29 unsupervised variants ({len(methods)} benchmarked)
 ├── supervised.py               # XGBoost early-warning layer, TreeSHAP RCA & --holdout_kind
 ├── evaluate.py                 # Point-wise, fixed-FA event, RCA & OR/sum fusion evaluation
 ├── build_report.py             # Generates standalone interactive report.html
@@ -951,7 +967,7 @@ uav-anomaly-pca-benchmark/
 
 **Limitations:**
 - **Small sample size:** 36 labeled faulty flights (2–7 flights for minor classes), single seed (`SEED=0`); ±0.03 AUROC differences are within noise.
-- **Official defaults:** Deep baselines use official repo defaults without per-method hyperparameter search; one-line PyTorch ≥2 / PyG ≥2 patches applied (`patches/`); VQRAE runs its pure-PyTorch path.
+- **Official defaults:** Deep baselines use official repo defaults without per-method hyperparameter search; 2-line PyTorch ≥2 / PyG ≥2 patches applied (`patches/`); VQRAE runs its pure-PyTorch path.
 - **Budget operating point:** ≤2 FA event metrics reflect a fixed-FA operating point for fair comparison (validation-threshold metrics are also logged in `results/phys/summary.csv`).
 - **Missing airspeed:** Dropped due to being stuck at 0 in 34/47 flights; aircraft with healthy airspeed sensors should achieve even earlier engine-fault detection.
 
@@ -1011,7 +1027,7 @@ README_TR = f"""<div align="center">
 
 ### İHA Uçuş Verisinde Anomali Tespiti, Kök Neden Analizi ve Erken Uyarı için PCA Türevleri vs. Derin Zaman Serisi Dedektörleri
 
-**47 gerçek otonom uçuşta (CMU ALFA veri seti) 24 denetimsiz dedektörün (5 resmî SOTA GitHub deposu) + denetimli XGBoost & TreeSHAP VEYA-füzyonunun point-adjust şişirmesi olmadan sistematik karşılaştırması.**
+**47 gerçek otonom uçuşta (CMU ALFA veri seti) {len(methods)} denetimsiz dedektörün (5 resmî SOTA GitHub deposu) + denetimli XGBoost & TreeSHAP VEYA-füzyonunun point-adjust şişirmesi olmadan sistematik karşılaştırması.**
 
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3fb950.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt)
@@ -1032,10 +1048,10 @@ README_TR = f"""<div align="center">
 
 Çok değişkenli zaman serisi anomali tespiti literatüründeki pek çok çalışma **point-adjustment** ile şişirilmiş F1 skorları raporlar ve gerçek sensör kusurlarını gözden kaçırır. Gerçek sabit kanatlı İHA telemetrisinde (**CMU AirLab ALFA**, 47 otonom uçuş, 392 ham kanal) dört kritik gerçek ortaya çıkıyor:
 
-- **Veri kürasyonu, derin mimari değişiminden çok daha büyük kazanç sağlar.** Bağlam sinyallerini (`ICC ≈ 1`), hedef sızdıran pilot kumandasını (`rc-in`) ve **47 uçuşun 34'ünde `0`'da donmuş hava hızı sensörünü** temizlemek, basit `PCA-SPE` AUROC'unu **{all_auc} → {pca_auc}**'e, motor arızası tespitini **0/23 → 14/23**'e çıkarıyor.
+- **Veri kürasyonu, derin mimari değişiminden çok daha büyük kazanç sağlar.** Bağlam sinyallerini (`ICC ≈ 1`), hedef sızdıran pilot kumandasını (`rc-in`) ve **47 uçuşun 34'ünde `0`'da donmuş hava hızı sensörünü** temizlemek, basit `PCA-SPE` AUROC'unu **{all_auc} → {pca_auc}**'e, motor arızası tespitini **0/23 → {ks(phys['PCA-SPE'], 'engine').split(' ')[0]}**'e çıkarıyor.
 - **Basit nonlineer alt uzay yöntemleri, ağır SOTA transformer ve GNN'lerle başa baş / daha iyi.** Sıkı 5 katlı uçuş bazlı çapraz doğrulamada (**point-adjust yok**) **S-NLPCA ({f2(sn['AUROC'])} AUROC)** ve **NLPCA-AE ({f2(phys['NLPCA-AE']['AUROC'])})**, yazarların resmî depolarıyla çalıştırılan **TranAD ({f2(phys['TranAD']['AUROC'])})**, **MTAD-GAT ({f2(phys['MTAD-GAT']['AUROC'])})**, **GDN ({f2(phys['GDN']['AUROC'])})**, **USAD ({f2(phys['USAD']['AUROC'])})** ve **VQRAE ({f2(phys['VQRAE']['AUROC'])})** modellerini geride bırakıyor.
-- **Denetimli modeller çok hızlı ama görülmemiş arızalarda kör.** `XGBoost`, bilinen motor arızalarını **23/23 (0.9 s)** hızla yakalarken (AUROC **{f2(sup['AUROC'])}**), eğitimde hiç görmediği arıza tiplerinde **{tot['sup'][0]}/{tot['sup'][1]}** seviyesine düşüyor.
-- **Hibrit VEYA füzyonu (`XGBoost VEYA S-NLPCA`) iki dünyanın en iyisini birleştirir:** **{f2(fin['AUROC'])} AUROC**, **23/23 motor tespiti ({ks(fin, 'engine').split(' ')[1].strip('()')})**, **{fin['B_haz_warned']} hata öncesi erken uyarı** (≥10 m irtifa kaybından medyan **{f2(fin['B_lead_med'], 1)} s** önce) ve görülmemiş arızalarda **{tot['ens'][0]}/{tot['ens'][1]}** yakalama — ayrıca Sparse PCA ile **%89 kök neden ayrıştırma doğruluğu**.
+- **Denetimli modeller çok hızlı ama görülmemiş arızalarda kör.** `XGBoost`, bilinen motor arızalarını **{ks(sup, 'engine')}** hızla yakalarken (AUROC **{f2(sup['AUROC'])}**), eğitimde hiç görmediği arıza tiplerinde **{tot['sup'][0]}/{tot['sup'][1]}** seviyesine düşüyor.
+- **Hibrit VEYA füzyonu (`XGBoost VEYA S-NLPCA`) iki dünyanın en iyisini birleştirir:** **{f2(fin['AUROC'])} AUROC**, **{ks(fin, 'engine')}** motor tespiti, **{fin['B_haz_warned']} hata öncesi erken uyarı** (≥10 m irtifa kaybından medyan **{f2(fin['B_lead_med'], 1)} s** önce) ve görülmemiş arızalarda **{tot['ens'][0]}/{tot['ens'][1]}** yakalama — ayrıca Sparse PCA ile **{spca_rca_tr} kök neden ayrıştırma doğruluğu**.
 
 ---
 
@@ -1045,7 +1061,7 @@ README_TR = f"""<div align="center">
   <tr>
     <td width="50%">
       <a href="docs/assets/benchmark_auroc.svg">
-        <img src="docs/assets/benchmark_auroc.svg" alt="Model Ailelerine Göre AUROC Karşılaştırması" width="100%" />
+        <img src="docs/assets/benchmark_auroc.svg" alt="Temsili Denetimsiz ve Hibrit Modellerin AUROC Karşılaştırması" width="100%" />
       </a>
       <br />
       <sub><strong>Model Ailelerine Göre AUROC</strong> — PCA alt uzay ailesi, resmî derin zaman serisi modelleri ve nihai hibrit modelin point-adjust olmadan nokta bazlı AUROC karşılaştırması.</sub>
@@ -1055,12 +1071,12 @@ README_TR = f"""<div align="center">
         <img src="docs/assets/flight_trace.svg" alt="Motor Arızası Erken Uyarı Örnek Uçuş Grafiği" width="100%" />
       </a>
       <br />
-      <sub><strong>Hata Öncesi Erken Uyarı Örneği</strong> — <code>{D['flight'].replace('carbonZ_', '')}</code> motor arızasında S-NLPCA +9.5 s'de (hata sonrası), Hibrit VEYA füzyonu ise <strong>+0.8 s'de (≥10 m irtifa kaybından {lead_s:.1f} s önce)</strong> alarm verir.</sub>
+      <sub><strong>Hata Öncesi Erken Uyarı Örneği</strong> — <code>{D['flight'].replace('carbonZ_', '')}</code> motor arızasında S-NLPCA +{tr['S-NLPCA']['det']} s'de (hata sonrası), Hibrit VEYA füzyonu ise <strong>+{tr['ENS_SUP-XGB|S-NLPCA']['det']} s'de (≥10 m irtifa kaybından {lead_s:.1f} s önce)</strong> alarm verir.</sub>
     </td>
   </tr>
 </table>
 
-> Etkileşimli grafikler ve tam skor eğrileri için [`report.html`](report.html) dosyasını doğrudan tarayıcınızda açabilirsiniz — tüm önceden hesaplanmış sonuçlar `results/` klasöründe hazırdır.
+> Etkileşimli grafikler ve tam skor eğrileri için depoyu klonlayıp/indirip [`report.html`](report.html) dosyasını yerel tarayıcınızda açabilirsiniz — tüm önceden hesaplanmış sonuçlar `results/` klasöründe hazırdır.
 
 ---
 
@@ -1107,13 +1123,13 @@ python supervised.py --features phys --holdout_kind engine
 python evaluate.py --features phys
 ```
 
-Tüm v2/v3 paketini sırayla çalıştırmak için (8 GB VRAM GPU'da ~2 saat; GPU yoksa otomatik CPU):
+Tüm v2/v3 paketini sırayla çalıştırmak için (8 GB VRAM GPU'da ~2 saat; GPU yoksa otomatik CPU; Windows'ta `.sh` betikleri için **WSL veya Git Bash** gerekir):
 
 ```bash
-bash run_v3.sh
+FORCE=--force bash run_v3.sh                  # --force mevcut results/*/*.pkl dosyalarını yeniden üretir
 ```
 
-> **Not:** `requirements.txt` içindeki `torch-geometric` yalnızca **GDN** modeli için gereklidir.
+> **Not:** `requirements.txt` içindeki `torch-geometric` yalnızca **GDN** için, `matplotlib` ve `seaborn` ise resmî dış depolar (`GDN`, `USAD`) için gereklidir.
 
 ---
 
@@ -1133,8 +1149,8 @@ Tüm adımlar aynı 5 katlı uçuş bazlı bölme ve aynı yanlış alarm bütç
 | --- | --- | --- | --- |
 | **Katman 0 · Kürasyon** | Sızıntısız veri temizleme | Her katta yalnız eğitim uçuşlarıyla öğrenilir; 261 sabit, 7 kopya, >%50 donmuş sensör, uçuş bağlamı (`ICC ≈ 1`) ve `rc-in` pilot kumandası atılır; roll/pitch takip hatası eklenir; 5 s / 3 s mod geçişi kırpılır; z-skor (`[-10, 10]`). | — |
 | **Katman 1 · S-NLPCA** | Denetimsiz yenilik dedektörü | Kramer (1991) darboğazlı otokodlayıcı (`40 → 128 → 15–16 → 128 → 40`, `tanh`, gizil `1e-3` + ağırlık `1e-4` L1), yalnız normal uçuşlarla eğitilir. Doğrulama medyan/IQR normalize kare hata + 1 s nedensel hareketli ortalama. | Sinyal başına yeniden yapılandırma hatası (`{pct(sn['isolation_acc'], 'tr')}` LOO ayrıştırma) |
-| **Katman 2 · XGBoost** | Denetimli erken uyarı | 400 ağaç, derinlik 5, `lr=0.05`, sınıf dengesi ağırlıklı. ~300 öznitelik: ham sinyaller, 1 s ortalama, 2 s std, 1 s fark, PCA-SPE artık kareleri, IO-ARX (`komut → tepki`) artıkları. 0.5 s nedensel hareketli ortalama. | 40 temel sinyale toplanmış TreeSHAP (`{pct(sup['isolation_acc'], 'tr')}` ayrıştırma) |
-| **VEYA Füzyon Kapısı** | Birleşik alarm ve döngü | `max(s₁/τ₁, s₂/τ₂) > 1`. Her τ eşiği ≤2 FA uçuş bütçesiyle belirlenir. **Yalnız Katman 1'in tetiklediği** alarmlar yeni tip anomali olarak etiketlenip Katman 2 yeniden eğitilir. | İki atıf da korunur |
+| **Katman 2 · XGBoost** | Denetimli erken uyarı | 400 ağaç, derinlik 5, `lr=0.05`, sınıf dengesi ağırlıklı. 296 öznitelik (`6×40 + 2×28`): ham sinyaller, 1 s ortalama, 2 s std, 1 s fark, PCA-SPE artık kareleri ve 1 s ortalaması, IO-ARX (`komut → tepki`) artıkları ve 1 s kare ortalaması. 0.5 s nedensel hareketli ortalama. | 40 temel sinyale toplanmış TreeSHAP (`{pct(sup['isolation_acc'], 'tr')}` ayrıştırma) |
+| **VEYA Füzyon Kapısı** | Birleşik alarm ve döngü | `max(s₁/τ₁, s₂/τ₂) > 1`. Her τ eşiği ≤2 FA uçuş bütçesiyle belirlenir. **Yalnız Katman 1'in tetiklediği** alarmlar yeni tip anomali olarak etiketlenip Katman 2 yeniden eğitilir. | Füzyon `.pkl`'de birincil katman; tam atıflar `S-NLPCA.pkl` ve `SUP-XGB.pkl`'de |
 
 ### Denetimli ve Hibrit Füzyon Performansı
 
@@ -1142,15 +1158,15 @@ Tüm adımlar aynı 5 katlı uçuş bazlı bölme ve aynı yanlış alarm bütç
 
 ### Görülmemiş Arıza Tipine Genelleme (Leave-One-Fault-Kind-Out Holdout)
 
-Her satırda o arıza tipi XGBoost eğitiminden tamamen çıkarılıp yalnızca normal uçuşlar + görülmemiş arıza tipiyle test edilmiştir:
+Her satırda o arıza tipi XGBoost eğitiminden tamamen çıkarılıp normal uçuşlar + görülmemiş arıza tipi üzerinde ≤2 FA bütçesiyle test edilmiştir (`S-NLPCA Tek Başına` sütunu 47 uçuşluk ana deneyden alınmıştır):
 
 {hold_tbl_tr}
 
-> **Temel sonuç:** Tek başına XGBoost görmediği motor arızalarında `8/23 (10.7 s)` düzeyine düşerken, denetimsiz S-NLPCA ile VEYA füzyonu toplam tespiti **`{tot['ens'][0]}/{tot['ens'][1]}`** seviyesine çıkarır; bilinen motor arızalarında **`23/23 (1.2 s)`** ve hata öncesi uyarıda **`{fin['B_haz_warned']}`** performansını korur.
+> **Temel sonuç:** Tek başına XGBoost görmediği motor arızalarında `{ks(eng_hold, 'engine')}` düzeyine düşerken, denetimsiz S-NLPCA ile VEYA füzyonu toplam tespiti **`{tot['ens'][0]}/{tot['ens'][1]}`** seviyesine çıkarır; bilinen motor arızalarında **`{ks(fin, 'engine')}`** ve hata öncesi uyarıda **`{fin['B_haz_warned']}`** performansını korur.
 
 ---
 
-## Tam Denetimsiz Karşılaştırma (24 Model)
+## Tam Denetimsiz Karşılaştırma ({len(methods)} Model)
 
 Fiziksel öznitelik kümesi (`phys`, 40 sinyal), nokta bazlı AUROC'a göre sıralı (point-adjust yok). Olay sütunları 47 uçuşta ≤2 yanlış alarmlı uçuş bütçesinde (`yakalanan/toplam (medyan gecikme)`):
 
@@ -1172,7 +1188,7 @@ Her arıza tipinde en sık ilk-5 atfa giren ilk 3 fiziksel sinyal (parantez içi
 
 {rca_tbl_tr}
 
-Üç yöntem de gerçek fiziksel arıza zincirini yakalıyor — motor arızasında otopilot gazı (`vfr_hud/throttle`, `rc-out/channels2`) artırırken tırmanma ve yer hızı çöküyor. **Sparse PCA ({pct(phys['SparsePCA']['isolation_acc'], 'tr')})** en yüksek arıza tipi ayrıştırma doğruluğunu sunarak açıklanabilirlik gerektiğinde Katman 1 için güçlü bir tamamlayıcı oluyor.
+Üç yöntem de gerçek fiziksel arıza zincirini yakalıyor — motor arızasında otopilot gazı (`vfr_hud/throttle`, `rc-out/channels2`) artırırken tırmanma ve yer hızı çöküyor. **Sparse PCA ({spca_rca_tr})** en yüksek arıza tipi ayrıştırma doğruluğunu sunarak açıklanabilirlik gerektiğinde Katman 1 için güçlü bir tamamlayıcı oluyor.
 
 ---
 
@@ -1184,9 +1200,7 @@ ICC bağlam denetimi sırasında ALFA veri setinde kritik bir sorun keşfedildi:
 
 ### Öznitelik İndirgeme Hunisi ve Kürasyon Ablasyonu
 
-| Ham Sayısal | Sabit Olmayan | Kopyasız | `|r| > 0.99` Birleşince | Fiziksel Küme (`phys`) | PCA (%95 Varyans) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **392** | **131** (261 sabit) | **124** | **77** | **40** (bağlam, sızıntı, donmuş ✕) | **15–16** |
+{funnel_tbl_tr}
 
 {fs_tbl_tr}
 
@@ -1227,13 +1241,13 @@ ICC bağlam denetimi sırasında ALFA veri setinde kritik bir sorun keşfedildi:
 ```text
 uav-anomaly-pca-benchmark/
 ├── docs/assets/                # Otomatik üretilen mimari, AUROC ve uçuş izi SVG grafikleri
-├── patches/                    # Tek satırlık uyumluluk yamaları: GDN (PyG>=2) & TranAD (PyTorch>=2)
+├── patches/                    # İki satırlık uyumluluk yamaları: GDN (PyG>=2) & TranAD (PyTorch>=2)
 ├── scripts/
 │   ├── download_data.sh        # CMU ALFA işlenmiş CSV veri setini indirir (CC0)
 │   └── setup_repos.sh          # 5 resmî SOTA deposunu sabit commit'lerde indirir ve yamalar
 ├── alfa_loader.py              # 36 ROS topic'ini 10 Hz ortak ızgaraya hizalar, arıza anını çıkarır
 ├── eda.py & icc_context.py     # İndirgeme hunisi, PCA varyansı ve ICC bağlam doğrulaması
-├── bench.py                    # Öznitelik kümeleri, kürasyon ve 24 denetimsiz dedektör
+├── bench.py                    # Öznitelik kümeleri, kürasyon ve 29 denetimsiz varyant ({len(methods)}'ü ana tabloda)
 ├── supervised.py               # XGBoost erken uyarı katmanı, TreeSHAP kök neden & --holdout_kind
 ├── evaluate.py                 # Nokta bazlı, sabit FA olay, kök neden ve VEYA/toplam füzyonlar
 ├── build_report.py             # Tek dosya etkileşimli report.html üreticisi
@@ -1258,7 +1272,7 @@ uav-anomaly-pca-benchmark/
 
 **Sınırlamalar:**
 - **Küçük örneklem:** 36 etiketli arızalı uçuş (bazı tiplerde 2–7 uçuş), tek tohum (`SEED=0`); ±0.03 AUROC farkları gürültü aralığındadır.
-- **Resmî varsayılanlar:** Derin modeller resmî depo varsayılanlarıyla koşuldu; GDN (PyG ≥2) ve TranAD (PyTorch ≥2) için tek satırlık yamalar uygulandı (`patches/`); VQRAE saf PyTorch yolunu kullanır.
+- **Resmî varsayılanlar:** Derin modeller resmî depo varsayılanlarıyla koşuldu; GDN (PyG ≥2) ve TranAD (PyTorch ≥2) için iki satırlık yamalar uygulandı (`patches/`); VQRAE saf PyTorch yolunu kullanır.
 - **Bütçe işletim noktası:** ≤2 FA olay metrikleri adil kıyaslama için sabit FA işletim noktasını yansıtır (doğrulama eşiği metrikleri `results/phys/summary.csv` dosyasındadır).
 - **Eksik hava hızı:** 34/47 uçuşta donmuş olduğu için çıkarıldı; sağlıklı hava hızı sensörlü araçlarda motor arızası daha da erken yakalanabilir.
 

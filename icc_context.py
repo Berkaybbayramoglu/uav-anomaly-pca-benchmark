@@ -21,7 +21,7 @@ for n, (X, y, m) in fl.items():
         parts.append(D[sel].assign(_f=n))
 A = pd.concat(parts)
 cols = [c for c in A.columns if c != "_f" and A[c].std() > 1e-6]
-A = A[cols + ["_f"]].drop_duplicates()
+A = A[cols + ["_f"]]
 g = A.groupby("_f")
 rows = []
 for c in cols:

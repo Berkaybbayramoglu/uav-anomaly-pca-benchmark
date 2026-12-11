@@ -26,10 +26,10 @@
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
       .h1 { font-size: 20px; font-weight: 700; fill: #f0f6fc; }
-      .sub { font-size: 12.5px; fill: #8b949e; }
-      .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; }
-      .ctitle { font-size: 14px; font-weight: 700; fill: #f0f6fc; }
-      .cbody { font-size: 11.5px; fill: #9ca7b4; }
+      .sub { font-size: 12px; fill: #8b949e; }
+      .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.85px; }
+      .ctitle { font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }
+      .cbody { font-size: 11px; fill: #9ca7b4; }
       .pill { font-size: 11px; font-weight: 700; }
       .elabel { font-size: 10.5px; font-weight: 600; fill: #8b949e; }
     </style>
@@ -39,14 +39,14 @@
   <rect width="1200" height="500" rx="14" fill="url(#grid)" />
   <rect x="1.5" y="1.5" width="1197" height="497" rx="13" fill="none" stroke="url(#frame-grad)" stroke-width="1.5" />
 
-  <!-- Header -->
-  <text x="28" y="38" class="sans h1">UAV Fault Detection, Root Cause &amp; Early Warning</text>
-  <text x="28" y="57" class="sans sub">Hybrid Unsupervised + Supervised Pipeline · ALFA Fixed-Wing Dataset (47 Flights · 5-Fold Flight-Grouped CV)</text>
+  <!-- Header (wide clearance from KPI pills at x=648) -->
+  <text x="26" y="37" class="sans h1">UAV Fault Detection, Root Cause &amp; Early Warning</text>
+  <text x="26" y="56" class="sans sub">Hybrid Unsupervised + Supervised Pipeline · ALFA Dataset (47 Flights · 5-Fold CV)</text>
 
   <!-- KPI Pills -->
-  <g transform="translate(650, 20)">
+  <g transform="translate(648, 20)">
     <rect x="0" y="0" width="120" height="32" rx="16" fill="#132a3e" stroke="#38bdf8" stroke-opacity="0.55" />
-    <text x="60" y="20" text-anchor="middle" class="mono pill" fill="#79c0ff">AUROC 0.92</text>
+    <text x="60" y="20" text-anchor="middle" class="mono pill" fill="#79c0ff">AUROC 0.91</text>
 
     <rect x="130" y="0" width="132" height="32" rx="16" fill="#132f28" stroke="#3fb950" stroke-opacity="0.55" />
     <text x="196" y="20" text-anchor="middle" class="mono pill" fill="#56d364">23/23 ENGINE</text>
@@ -54,97 +54,97 @@
     <rect x="272" y="0" width="136" height="32" rx="16" fill="#2d2212" stroke="#d29922" stroke-opacity="0.55" />
     <text x="340" y="20" text-anchor="middle" class="mono pill" fill="#e3b341">25/26 PRE-HAZARD</text>
 
-    <rect x="418" y="0" width="106" height="32" rx="16" fill="#271c3a" stroke="#a371f7" stroke-opacity="0.55" />
-    <text x="471" y="20" text-anchor="middle" class="mono pill" fill="#d2a8ff">25/36 UNSEEN</text>
+    <rect x="418" y="0" width="108" height="32" rx="16" fill="#271c3a" stroke="#a371f7" stroke-opacity="0.55" />
+    <text x="472" y="20" text-anchor="middle" class="mono pill" fill="#d2a8ff">25/36 UNSEEN</text>
   </g>
-  <line x1="28" y1="70" x2="1172" y2="70" stroke="#21262d" stroke-width="1" />
+  <line x1="26" y1="70" x2="1174" y2="70" stroke="#21262d" stroke-width="1" />
 
   <!-- Telemetry Card -->
-  <g transform="translate(28, 160)">
-    <rect width="166" height="148" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.4" />
-    <text x="16" y="25" class="mono kicker" fill="#8b949e">INPUT STREAM</text>
-    <text x="16" y="48" class="sans ctitle">UAV Telemetry</text>
-    <text x="16" y="72" class="mono cbody">36 ROS topics</text>
-    <text x="16" y="90" class="mono cbody">392 raw channels</text>
-    <text x="16" y="108" class="mono cbody">10 Hz aligned grid</text>
-    <rect x="14" y="119" width="138" height="20" rx="5" fill="#21262d" />
-    <text x="83" y="133" text-anchor="middle" class="mono" font-size="10.5" fill="#c9d1d9">36 faulty · 11 normal</text>
+  <g transform="translate(24, 158)">
+    <rect width="164" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.4" />
+    <text x="14" y="25" class="mono kicker" fill="#8b949e">INPUT STREAM</text>
+    <text x="14" y="48" class="sans ctitle">UAV Telemetry</text>
+    <text x="14" y="72" class="mono cbody">36 ROS topics</text>
+    <text x="14" y="90" class="mono cbody">392 raw channels</text>
+    <text x="14" y="108" class="mono cbody">10 Hz aligned grid</text>
+    <rect x="12" y="119" width="140" height="21" rx="5" fill="#21262d" />
+    <text x="82" y="133" text-anchor="middle" class="mono" font-size="10" fill="#c9d1d9">36 faulty · 11 normal</text>
   </g>
 
-  <line x1="194" y1="234" x2="228" y2="234" stroke="#58a6ff" stroke-width="2" marker-end="url(#ar-blue)" />
+  <line x1="188" y1="233" x2="216" y2="233" stroke="#58a6ff" stroke-width="2" marker-end="url(#ar-blue)" />
 
-  <!-- Layer 0 Card -->
-  <g transform="translate(232, 114)">
-    <rect width="268" height="240" rx="10" fill="#121e2b" stroke="#58a6ff" stroke-width="1.6" />
-    <text x="18" y="26" class="mono kicker" fill="#58a6ff">LAYER 0 · DATA CURATION</text>
-    <text x="18" y="48" class="sans ctitle">Physics-Aware Preprocessing</text>
-    <text x="18" y="76" class="sans cbody">✕  261 constant &amp; 7 exact duplicates</text>
-    <text x="18" y="98" class="sans cbody">✕  Frozen sensors (&gt;50% flights, e.g. airspeed)</text>
-    <text x="18" y="120" class="sans cbody">✕  Flight context (ICC ≈ 1: GPS, temp, baro)</text>
-    <text x="18" y="142" class="sans cbody">✕  Pilot override rc-in (target leakage)</text>
-    <text x="18" y="164" class="sans cbody">+  Roll &amp; pitch tracking errors (cmd − meas)</text>
-    <text x="18" y="186" class="sans cbody">✂  Trim mode transitions (5 s / 3 s) · Z-score</text>
-    <rect x="16" y="202" width="236" height="26" rx="6" fill="#1b324b" stroke="#58a6ff" stroke-opacity="0.6" />
-    <text x="134" y="219" text-anchor="middle" class="mono pill" fill="#79c0ff">→ 40 Clean Physical Signals</text>
+  <!-- Layer 0 Card (w=286, ample right padding for every line) -->
+  <g transform="translate(220, 114)">
+    <rect width="286" height="238" rx="10" fill="#121e2b" stroke="#58a6ff" stroke-width="1.6" />
+    <text x="16" y="26" class="mono kicker" fill="#58a6ff">LAYER 0 · DATA CURATION</text>
+    <text x="16" y="48" class="sans ctitle">Physics-Aware Preprocessing</text>
+    <text x="16" y="76" class="sans cbody">✕  261 constant &amp; 7 duplicate cols</text>
+    <text x="16" y="98" class="sans cbody">✕  Frozen sensors (&gt;50% flt, airspeed)</text>
+    <text x="16" y="120" class="sans cbody">✕  Flight context (ICC ≈ 1: GPS, baro)</text>
+    <text x="16" y="142" class="sans cbody">✕  Pilot override rc-in (leakage)</text>
+    <text x="16" y="164" class="sans cbody">+  Roll &amp; pitch tracking errors</text>
+    <text x="16" y="186" class="sans cbody">✂  Trim transitions (5s/3s) · Z-score</text>
+    <rect x="16" y="200" width="254" height="26" rx="6" fill="#1b324b" stroke="#58a6ff" stroke-opacity="0.6" />
+    <text x="143" y="217" text-anchor="middle" class="mono pill" fill="#79c0ff">→ 40 Clean Physical Signals</text>
   </g>
 
   <!-- Fork Arrows -->
-  <path d="M 500 198 C 526 198, 522 152, 546 152" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
-  <path d="M 500 272 C 526 272, 522 318, 546 318" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
+  <path d="M 506 196 C 526 196, 520 152, 536 152" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
+  <path d="M 506 270 C 526 270, 520 314, 536 314" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
 
-  <!-- Layer 1 Card (S-NLPCA) -->
-  <g transform="translate(550, 92)">
-    <rect width="290" height="126" rx="10" fill="#112228" stroke="#39c5cf" stroke-width="1.6" />
+  <!-- Layer 1 Card (S-NLPCA, w=304) -->
+  <g transform="translate(540, 90)">
+    <rect width="304" height="124" rx="10" fill="#112228" stroke="#39c5cf" stroke-width="1.6" />
     <text x="16" y="24" class="mono kicker" fill="#39c5cf">LAYER 1 · UNSUPERVISED NOVELTY</text>
     <text x="16" y="45" class="sans ctitle">S-NLPCA (Sparse Nonlinear PCA)</text>
-    <text x="16" y="67" class="mono cbody">AE 40 → 128 → 15–16 → 128 → 40 (tanh, L1)</text>
-    <text x="16" y="86" class="sans cbody">Trained strictly on normal flight segments</text>
-    <text x="16" y="106" class="sans cbody">RCA: per-signal reconstruction error · AUROC 0.80</text>
+    <text x="16" y="67" class="mono cbody">AE 40→128→15-16→128→40 (tanh, L1)</text>
+    <text x="16" y="86" class="sans cbody">Trained strictly on normal flights</text>
+    <text x="16" y="106" class="sans cbody">RCA: per-signal error · AUROC 0.80</text>
   </g>
 
-  <!-- Layer 2 Card (XGBoost) -->
-  <g transform="translate(550, 246)">
-    <rect width="290" height="142" rx="10" fill="#1c162b" stroke="#a371f7" stroke-width="1.6" />
+  <!-- Layer 2 Card (XGBoost, w=304) -->
+  <g transform="translate(540, 242)">
+    <rect width="304" height="142" rx="10" fill="#1c162b" stroke="#a371f7" stroke-width="1.6" />
     <text x="16" y="24" class="mono kicker" fill="#d2a8ff">LAYER 2 · SUPERVISED EARLY WARNING</text>
     <text x="16" y="45" class="sans ctitle">XGBoost + TreeSHAP</text>
-    <text x="16" y="67" class="mono cbody">~300 feats: raw + rolling + PCA-SPE + IO-ARX</text>
+    <text x="16" y="67" class="mono cbody">296 feats: raw, roll, PCA-SPE, ARX</text>
     <text x="16" y="86" class="sans cbody">400 trees · depth 5 · class-balanced</text>
-    <text x="16" y="106" class="sans cbody">Engine detection: 23/23 (0.9s) · AUROC 0.94</text>
-    <text x="16" y="126" class="sans cbody">RCA: TreeSHAP aggregated to 40 base signals</text>
+    <text x="16" y="106" class="sans cbody">Engine: 23/23 (0.9s) · AUROC 0.94</text>
+    <text x="16" y="126" class="sans cbody">RCA: TreeSHAP on 40 base signals</text>
   </g>
 
   <!-- Merge Arrows to OR Fusion -->
-  <path d="M 840 155 C 868 155, 868 214, 892 222" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
-  <text x="866" y="145" text-anchor="middle" class="mono elabel">s₁ / τ₁</text>
-  <path d="M 840 317 C 868 317, 868 258, 892 248" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
-  <text x="866" y="335" text-anchor="middle" class="mono elabel">s₂ / τ₂</text>
+  <path d="M 844 152 C 868 152, 868 214, 886 222" fill="none" stroke="#39c5cf" stroke-width="2" marker-end="url(#ar-cyan)" />
+  <text x="868" y="142" text-anchor="middle" class="mono elabel">s₁/τ₁</text>
+  <path d="M 844 313 C 868 313, 868 256, 886 248" fill="none" stroke="#a371f7" stroke-width="2" marker-end="url(#ar-purple)" />
+  <text x="868" y="331" text-anchor="middle" class="mono elabel">s₂/τ₂</text>
 
-  <!-- Decision Gate -->
-  <g transform="translate(896, 178)">
-    <rect width="124" height="112" rx="14" fill="#231c10" stroke="#d29922" stroke-width="2" />
-    <text x="62" y="26" text-anchor="middle" class="mono kicker" fill="#e3b341">OR FUSION</text>
-    <text x="62" y="54" text-anchor="middle" class="mono ctitle">max(s₁, s₂)</text>
-    <text x="62" y="76" text-anchor="middle" class="sans cbody">normalized by</text>
-    <text x="62" y="94" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">≤2 FA / 47 flt</text>
+  <!-- Decision Gate (w=134, exact formula max(s1/t1, s2/t2)) -->
+  <g transform="translate(890, 178)">
+    <rect width="134" height="112" rx="14" fill="#231c10" stroke="#d29922" stroke-width="2" />
+    <text x="67" y="26" text-anchor="middle" class="mono kicker" fill="#e3b341">OR FUSION</text>
+    <text x="67" y="54" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#f0f6fc">max(s₁/τ₁, s₂/τ₂)</text>
+    <text x="67" y="76" text-anchor="middle" class="sans cbody">fixed FA budget</text>
+    <text x="67" y="94" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">≤2 FA / 47 flt</text>
   </g>
 
-  <line x1="1020" y1="234" x2="1050" y2="234" stroke="#d29922" stroke-width="2.2" marker-end="url(#ar-amber)" />
+  <line x1="1024" y1="234" x2="1050" y2="234" stroke="#d29922" stroke-width="2.2" marker-end="url(#ar-amber)" />
 
-  <!-- Alarm Box -->
+  <!-- Alarm Box (dataset-wide median pre-hazard lead time) -->
   <g transform="translate(1054, 186)">
-    <rect width="118" height="96" rx="10" fill="#2d1418" stroke="#f85149" stroke-width="2" />
-    <text x="59" y="32" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#ff7b72">ALARM</text>
-    <text x="59" y="53" text-anchor="middle" class="mono" font-size="11.5" fill="#f0f6fc">score &gt; 1.0</text>
-    <rect x="10" y="64" width="98" height="22" rx="5" fill="#132f28" />
-    <text x="59" y="79" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#56d364">-8.4s lead</text>
+    <rect width="122" height="96" rx="10" fill="#2d1418" stroke="#f85149" stroke-width="2" />
+    <text x="61" y="31" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#ff7b72">ALARM</text>
+    <text x="61" y="52" text-anchor="middle" class="mono" font-size="11.5" fill="#f0f6fc">score &gt; 1.0</text>
+    <rect x="8" y="64" width="106" height="22" rx="5" fill="#132f28" />
+    <text x="61" y="79" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#56d364">med 4.0s lead</text>
   </g>
 
-  <!-- Active Retraining Feedback Loop -->
-  <path d="M 1113 282 L 1113 434 Q 1113 444 1103 444 L 354 444 Q 344 444 344 434 L 344 398 Q 344 388 354 388 L 544 388"
+  <!-- Active Retraining Feedback Loop (enters bottom center of Layer 2 cleanly) -->
+  <path d="M 1115 282 L 1115 432 Q 1115 442 1105 442 L 702 442 Q 692 442 692 432 L 692 390"
         fill="none" stroke="#d29922" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-amber)" />
-  <rect x="460" y="429" width="520" height="28" rx="14" fill="#161b22" stroke="#d29922" stroke-opacity="0.55" />
-  <text x="720" y="447" text-anchor="middle" class="mono" font-size="11" fill="#e3b341">If Layer 1 only triggers: Novel Anomaly → Label → Retrain Layer 2 (XGBoost)</text>
+  <rect x="742" y="427" width="336" height="28" rx="14" fill="#161b22" stroke="#d29922" stroke-opacity="0.55" />
+  <text x="910" y="445" text-anchor="middle" class="mono" font-size="10.5" fill="#e3b341">Layer 1 only → Novel Fault → Label → Retrain L2</text>
 
   <!-- Footer -->
-  <text x="28" y="484" class="mono" font-size="10.5" fill="#6e7681">Zero point-adjustment · Official SOTA repos: TranAD, GDN, MTAD-GAT, Bi-VQRAE, USAD · Fully reproducible on CPU/GPU (Linux/macOS/Windows)</text>
+  <text x="26" y="484" class="mono" font-size="10.5" fill="#6e7681">Zero point-adjustment · Official SOTA repos: TranAD, GDN, MTAD-GAT, Bi-VQRAE, USAD · Cross-platform CPU/GPU (Linux/macOS/Windows)</text>
 </svg>

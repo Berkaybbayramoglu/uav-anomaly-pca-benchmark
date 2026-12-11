@@ -9,7 +9,6 @@ Protokol
 """
 import argparse
 import importlib.util
-import json
 import os
 import pickle
 import sys
@@ -22,7 +21,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from sklearn.decomposition import PCA, KernelPCA, SparsePCA
-from sklearn.metrics import average_precision_score, roc_auc_score
 
 from alfa_loader import build_cache
 
@@ -122,7 +120,7 @@ class Prep:
         A = np.concatenate(arrs)
         sd = A.std(0)
         frozen = np.mean([a.std(0) < 1e-6 for a in arrs if len(a) > 10], axis=0)
-        keep = (sd > 1e-6) & (frozen <= FROZEN_FRAC)
+        keep = (sd > 1e-6) & ((frozen <= FROZEN_FRAC) | (FEATURES == "all"))
         A2 = A[:, keep]
         _, uidx = np.unique(A2.round(6), axis=1, return_index=True)
         idx = np.where(keep)[0][np.sort(uidx)]
@@ -181,7 +179,8 @@ def fit_torch(model, loss_fn, Xtr, Xva, epochs=40, bs=256, lr=1e-3, patience=5, 
             bad += 1
             if bad >= patience:
                 break
-    model.load_state_dict(best_state)
+    if best_state is not None:
+        model.load_state_dict(best_state)
     model.eval()
     return ep + 1
 
@@ -459,15 +458,25 @@ class GRUForecast(Temporal):
         return batched(lambda x: self.m(x[:, :-1]) - x[:, -1], Xw)
 
 
+def _require_repo(name):
+    path = os.path.join(REPOS, name)
+    if not os.path.isdir(path):
+        raise FileNotFoundError(f"Official repository not found at '{path}'. Run `bash scripts/setup_repos.sh` first.")
+    return path
+
+
 class USAD(Temporal):
     """manigalati/usad resmi UsadModel sınıfı (pencereler düzleştirilir, min-max girdi)."""
     minmax = True
 
     def build(self, f):
-        sys.path.insert(0, os.path.join(REPOS, "usad"))
-        import usad as U
-        sys.path.pop(0)
-        sys.modules.pop("utils", None)  # usad/utils.py diğer repolarla çakışmasın
+        root = _require_repo("usad")
+        sys.path.insert(0, root)
+        try:
+            import usad as U
+        finally:
+            sys.path.pop(0)
+            sys.modules.pop("utils", None)  # usad/utils.py diğer repolarla çakışmasın
         self.f = f
         self.m = U.UsadModel(W * f, 40).to(DEV)  # z boyutu: makaledeki SWaT ayarına yakın
 
@@ -476,7 +485,6 @@ class USAD(Temporal):
         o1 = torch.optim.Adam(list(m.encoder.parameters()) + list(m.decoder1.parameters()))
         o2 = torch.optim.Adam(list(m.encoder.parameters()) + list(m.decoder2.parameters()))
         Xt = torch.tensor(Xtr.reshape(len(Xtr), -1), device=DEV)
-        Xv = torch.tensor(Xva.reshape(len(Xva), -1), device=DEV)
         g = torch.Generator().manual_seed(SEED)
         epochs = 40
         for ep in range(epochs):  # resmi kod erken durdurma kullanmıyor
@@ -507,15 +515,18 @@ class TranADm(Temporal):
     minmax = True
 
     def build(self, f):
+        root = _require_repo("TranAD")
         argv = sys.argv
         sys.argv = ["x", "--dataset", "SMAP", "--model", "TranAD"]
-        sys.path.insert(0, os.path.join(REPOS, "TranAD"))
-        for n in ["dgl", "dgl.nn"]:  # yalnızca kullanmadığımız GAT tabanlı modeller için gerekli
-            sys.modules.setdefault(n, types.ModuleType(n))
-        sys.modules["dgl.nn"].GATConv = None
-        from src.models import TranAD
-        sys.path.pop(0)
-        sys.argv = argv
+        sys.path.insert(0, root)
+        try:
+            for n in ["dgl", "dgl.nn"]:  # yalnızca kullanmadığımız GAT tabanlı modeller için gerekli
+                sys.modules.setdefault(n, types.ModuleType(n))
+            sys.modules["dgl.nn"].GATConv = None
+            from src.models import TranAD
+        finally:
+            sys.path.pop(0)
+            sys.argv = argv
         self.w = 10  # resmi n_window
         self.m = TranAD(f).to(DEV)
 
@@ -555,9 +566,12 @@ class MTADGAT(Temporal):
     """ML4ITS/mtad-gat-pytorch MTAD_GAT sınıfı: tahmin + yeniden yapılandırma (gamma=1)."""
 
     def build(self, f):
-        sys.path.insert(0, os.path.join(REPOS, "mtad-gat-pytorch"))
-        from mtad_gat import MTAD_GAT
-        sys.path.pop(0)
+        root = _require_repo("mtad-gat-pytorch")
+        sys.path.insert(0, root)
+        try:
+            from mtad_gat import MTAD_GAT
+        finally:
+            sys.path.pop(0)
         self.m = MTAD_GAT(f, W - 1, f, dropout=0.3).to(DEV)
 
     def loss(self, m, x, ep):
@@ -575,10 +589,13 @@ class GDNm(Temporal):
     """d-ailin/GDN resmi GDN sınıfı (öğrenilen sensör grafiği, topk=5, pencere 5)."""
 
     def build(self, f):
-        sys.path.insert(0, os.path.join(REPOS, "GDN"))
-        from models.GDN import GDN
-        from util.env import set_device
-        sys.path.pop(0)
+        root = _require_repo("GDN")
+        sys.path.insert(0, root)
+        try:
+            from models.GDN import GDN
+            from util.env import set_device
+        finally:
+            sys.path.pop(0)
         set_device(DEV)
         self.w = 5
         src = torch.arange(f).repeat_interleave(f)
@@ -604,20 +621,22 @@ class GDNm(Temporal):
 
 
 def _load_vqrae():
+    root = _require_repo("Bi-VQRAE")
     for n in ["cupy", "cupy.cuda", "pynvrtc", "pynvrtc.compiler"]:
         sys.modules.setdefault(n, types.ModuleType(n))
     sys.modules["cupy.cuda"].function = None
     sys.modules["pynvrtc.compiler"].Program = None
-    root = os.path.join(REPOS, "Bi-VQRAE")
     for n in [n for n in sys.modules if n == "utils" or n.startswith("utils.")]:
         sys.modules.pop(n)
     sys.path.insert(0, root)
-    import units.forget_mult as fm
-    fm.ForgetMult.forward = lambda self, f, x, h=None: fm.CPUForgetMult()(f, x, h)  # saf PyTorch yolu
-    spec = importlib.util.spec_from_file_location("vqrae", os.path.join(root, "(bi)-vqrnn_ae.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    sys.path.pop(0)
+    try:
+        import units.forget_mult as fm
+        fm.ForgetMult.forward = lambda self, f, x, h=None: fm.CPUForgetMult()(f, x, h)  # saf PyTorch yolu
+        spec = importlib.util.spec_from_file_location("vqrae", os.path.join(root, "(bi)-vqrnn_ae.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.pop(0)
     mod.device = DEV
     return mod
 
@@ -813,7 +832,7 @@ def _attr(N, t, t_fail, span=5.0):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--methods", nargs="+", default=list(METHODS))
+    ap.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--features", default="phys", choices=["phys", "all", "phys_pruned", "phys_plus"])
     a = ap.parse_args()

@@ -1,4 +1,4 @@
-import numpy as np, pandas as pd, re
+import numpy as np, pandas as pd
 from alfa_loader import build_cache
 fl = build_cache()
 X = pd.concat([v[0] for v in fl.values()], ignore_index=True).drop(columns="t")
@@ -7,6 +7,11 @@ nan = X.isna().mean(); print("NaN>%50:", (nan>.5).sum())
 std = X.std()
 const = std[std < 1e-9].index
 print("sabit sütun:", len(const))
+# uçuş bazında donmuş (std < 1e-6) sensör taraması
+non_const = [c for c in X.columns if c not in const]
+frozen_frac = pd.Series({c: np.mean([v[0][c].std() < 1e-6 for v in fl.values()]) for c in non_const})
+frozen50 = frozen_frac[frozen_frac > 0.5].sort_values(ascending=False)
+print(f"uçuşların >%50'sinde donmuş sütun ({len(frozen50)}):", {k: round(v, 2) for k, v in frozen50.items()})
 cov = [c for c in X.columns if "covariance" in c and c not in const]
 print("sabit olmayan kovaryans sütunu:", len(cov))
 Xc = X.drop(columns=list(const)).fillna(0)

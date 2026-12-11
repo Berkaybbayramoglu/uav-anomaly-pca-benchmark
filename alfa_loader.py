@@ -23,7 +23,8 @@ def _topic_name(path, flight):
 def load_flight(flight, hz=10.0):
     d = os.path.join(ROOT, flight)
     t0 = pd.read_csv(os.path.join(d, f"{flight}-mavros-imu-data_raw.csv"), usecols=["%time"])["%time"]
-    grid = np.arange(t0.iloc[0], t0.iloc[-1], 1e9 / hz).astype(np.int64)
+    step_ns = int(round(1e9 / hz))
+    grid = np.arange(int(t0.iloc[0]), int(t0.iloc[-1]), step_ns, dtype=np.int64)
     out = {"t": (grid - grid[0]) / 1e9}
     fail_t = None
     fail_types = []
@@ -90,7 +91,7 @@ def build_cache(hz=10.0, path=None):
     common = set.intersection(*(set(X.columns) for X, _, _ in flights.values()))
     cols = [c for c in next(iter(flights.values()))[0].columns if c in common]
     flights = {k: (X[cols], y, m) for k, (X, y, m) in flights.items()}
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     pd.to_pickle(flights, path)
     return flights
 

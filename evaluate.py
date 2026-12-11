@@ -3,7 +3,6 @@ import argparse
 import glob
 import os
 import pickle
-import re
 
 import numpy as np
 import pandas as pd
@@ -74,7 +73,7 @@ def metrics_for(res, agg="mean"):
         det.append(hit)
         dly = float(t[post[0]] - tf) if hit else np.nan
         delays.append(dly)
-        # erken uyarı (precursor) ayrımı: [tf-10, tf) vs [2, tf-10)
+        # erken uyarı (precursor) ayrımı: [tf-10, tf) vs [TRIM_START, tf-10)
         m1 = (t >= tf - PRE_WIN) & (t < tf)
         m0 = warm & (t < tf - PRE_WIN)
         pre_y += [1] * m1.sum() + [0] * m0.sum()
@@ -90,12 +89,16 @@ def metrics_for(res, agg="mean"):
     y = np.concatenate(ys)
     s = np.concatenate(ss)
     n_fa_events = sum(pre_fa) + sum(norm_fa)
+    valid_delays = [x for x in delays if np.isfinite(x)]
     out = dict(
         AUROC=roc_auc_score(y, s), AUPRC=average_precision_score(y, s),
-        det_rate=np.mean(det), delay_med=np.nanmedian(delays), delay_mean=np.nanmean(delays),
-        fa_flights=n_fa_events, n_flights=len(pf), fa_per_hour=n_fa_events / (normal_minutes / 60),
-        precursor_AUROC=roc_auc_score(pre_y, pre_s),
-        hazard_warned=f"{haz_warned}/{haz_n}", lead_med=np.median(leads) if leads else np.nan,
+        det_rate=np.mean(det) if det else np.nan,
+        delay_med=float(np.median(valid_delays)) if valid_delays else np.nan,
+        delay_mean=float(np.mean(valid_delays)) if valid_delays else np.nan,
+        fa_flights=n_fa_events, n_flights=len(pf),
+        fa_per_hour=n_fa_events / (normal_minutes / 60) if normal_minutes > 0 else np.nan,
+        precursor_AUROC=roc_auc_score(pre_y, pre_s) if len(set(pre_y)) > 1 else np.nan,
+        hazard_warned=f"{haz_warned}/{haz_n}", lead_med=float(np.median(leads)) if leads else np.nan,
     )
     return out, pd.DataFrame(rows)
 
@@ -109,7 +112,7 @@ def budget_eval(res, agg="mean", max_fa=2):
         t, s = d["t"], d[f"s_{agg}"]
         m = (t >= TRIM_START) & ((t < d["t_fail"]) if d["t_fail"] is not None else (t < t[-1] - TRIM_END))
         mx.append(s[m].max())
-    thr = np.sort(mx)[::-1][max_fa]
+    thr = np.sort(mx)[::-1][min(max_fa, len(mx) - 1)]
     per_kind = {}
     det, dl, leads, warned, nh, det_dl = [], [], [], 0, 0, []
     for d in pf.values():
@@ -127,9 +130,10 @@ def budget_eval(res, agg="mean", max_fa=2):
             if len(post) and t[post[0]] < d["t_haz"]:
                 warned += 1
                 leads.append(d["t_haz"] - t[post[0]])
-    dl_all = np.array([x for x in dl])
-    return dict(B_det=np.mean(det), B_det5=np.mean(np.array(det_dl) <= 5.0), B_delay_med=np.median(dl) if dl else np.nan,
-                B_haz_warned=f"{warned}/{nh}", B_lead_med=np.median(leads) if leads else np.nan,
+    return dict(B_det=np.mean(det) if det else np.nan,
+                B_det5=np.mean(np.array(det_dl) <= 5.0) if det_dl else np.nan,
+                B_delay_med=float(np.median(dl)) if dl else np.nan,
+                B_haz_warned=f"{warned}/{nh}", B_lead_med=float(np.median(leads)) if leads else np.nan,
                 **{f"K_{k}": f"{int(np.sum(np.isfinite(v)))}/{len(v)} ({np.median(np.array(v)[np.isfinite(v)]) if np.isfinite(v).any() else np.nan:.1f}s)"
                    for k, v in sorted(per_kind.items())})
 
@@ -137,6 +141,8 @@ def budget_eval(res, agg="mean", max_fa=2):
 def rca_eval(res):
     """(a) top-5 fiziksel kanal isabeti, (b) atıf vektöründen arıza tipi sınıflama (birini-dışarıda-bırak, kosinüs)."""
     pf = {n: d for n, d in res["per_flight"].items() if d["attr"] is not None}
+    if not pf:
+        return dict(rca_top5_hit=np.nan, isolation_acc=np.nan)
     # katlar arasında öznitelik kümesi değişebilir -> ortak sütunlar
     common = set.intersection(*(set(d["cols"]) for d in pf.values()))
     hits, vecs, kinds = [], [], []
@@ -147,13 +153,15 @@ def rca_eval(res):
         vecs.append(v / (np.linalg.norm(v) + 1e-9))
         kinds.append(d["kind"])
     V, K = np.array(vecs), np.array(kinds)
+    if len(set(K)) < 2:
+        return dict(rca_top5_hit=float(np.mean(hits)), isolation_acc=np.nan)
     correct = []
     for i in range(len(V)):
         m = np.arange(len(V)) != i
         cents = {k: V[m & (K == k)].mean(0) for k in set(K[m])}
         pred = max(cents, key=lambda k: V[i] @ cents[k] / (np.linalg.norm(cents[k]) + 1e-9))
         correct.append(pred == K[i])
-    return dict(rca_top5_hit=np.mean(hits), isolation_acc=np.mean(correct))
+    return dict(rca_top5_hit=float(np.mean(hits)), isolation_acc=float(np.mean(correct)))
 
 
 def top_features(res, kind, k=5):
@@ -171,7 +179,7 @@ def _budget_thr(res, agg="mean", max_fa=2):
         t, sc = d["t"], d[f"s_{agg}"]
         m = (t >= TRIM_START) & ((t < d["t_fail"]) if d["t_fail"] is not None else (t < t[-1] - TRIM_END))
         mx.append(sc[m].max())
-    return float(np.sort(mx)[::-1][max_fa])
+    return float(np.sort(mx)[::-1][min(max_fa, len(mx) - 1)])
 
 
 def ensemble(names, label, mode="max"):
@@ -185,7 +193,7 @@ def ensemble(names, label, mode="max"):
     pf = {}
     for fn, d in rs[0]["per_flight"].items():
         e = dict(d)
-        parts = [r["per_flight"][fn]["s_mean"] / th for r, th in zip(rs, thr)]
+        parts = [r["per_flight"][fn]["s_mean"] / max(th, 1e-12) for r, th in zip(rs, thr)]
         e["s_mean"] = e["s_max"] = np.maximum.reduce(parts) if mode == "max" else sum(parts)
         e["thr"] = {"mean": 1.0 if mode == "max" else float(len(rs)), "max": 1.0 if mode == "max" else float(len(rs))}
         pf[fn] = e
@@ -230,6 +238,9 @@ def main():
         fi = res["folds"]
         rows.append(dict(method=name, **m, AUROC_maxagg=mx["AUROC"], **b, **r,
                          k=fi[0].get("k"), fit_s=np.mean([f["fit_s"] for f in fi])))
+    if not rows:
+        print(f"No .pkl result files found under '{RES}'.")
+        return
     df = pd.DataFrame(rows).sort_values("B_det5", ascending=False)
     df.to_csv(os.path.join(RES, "summary.csv"), index=False)
     pd.set_option("display.width", 250)
