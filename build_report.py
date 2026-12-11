@@ -3,7 +3,8 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-D = json.load(open(os.path.join(HERE, "results", "report_data.json")))
+with open(os.path.join(HERE, "results", "report_data.json"), encoding="utf-8") as f:
+    D = json.load(f)
 S = {fs: {r["method"]: r for r in D[f"summary_{fs}"]} for fs in ["phys", "phys_plus", "phys_pruned", "all"]}
 phys = S["phys"]
 
@@ -96,10 +97,12 @@ vals = {
     "TRANAD_AUC": fmt(phys["TranAD"]["AUROC"]),
 }
 payload = json.dumps({"bars": bars, "dumb": dumb, "trace": D["trace"]})
-tpl = open(os.path.join(HERE, "report_template.html"), encoding="utf-8").read()
+with open(os.path.join(HERE, "report_template.html"), encoding="utf-8") as f:
+    tpl = f.read()
 for k, v in {"MAIN_ROWS": main_rows, "SUP_ROWS": sup_rows, "RCA_ROWS": rca_rows, "FEAT_ROWS": feat_rows,
              "HOLD_ROWS": hold_rows, "DATA": payload, **vals}.items():
     tpl = tpl.replace("{{" + k + "}}", v)
 assert "{{" not in tpl, tpl[tpl.index("{{"):tpl.index("{{") + 40]
-open(os.path.join(HERE, "report.html"), "w", encoding="utf-8").write(tpl)
+with open(os.path.join(HERE, "report.html"), "w", encoding="utf-8") as f:
+    f.write(tpl)
 print("report.html", len(tpl), vals)

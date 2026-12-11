@@ -10,7 +10,8 @@ import re
 import numpy as np
 import pandas as pd
 
-ROOT = os.path.join(os.path.dirname(__file__), "data", "processed")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "data", "processed")
 SKIP_TOPICS = {"mavlink-from", "diagnostics", "mavros-state", "mavros-time_reference"}
 DROP_COL = re.compile(r"(header\.|frame_id|child_frame_id|^%time$)")
 
@@ -70,11 +71,17 @@ def flight_kind(name):
 
 
 def build_cache(hz=10.0, path=None):
-    path = path or os.path.join(os.path.dirname(__file__), "data", f"alfa_{int(hz)}hz.pkl")
+    path = path or os.path.join(HERE, "data", f"alfa_{int(hz)}hz.pkl")
     if os.path.exists(path):
         return pd.read_pickle(path)
+    flight_names = list_flights()
+    if not flight_names:
+        raise FileNotFoundError(
+            f"ALFA flight directories not found under '{ROOT}'. "
+            "Download the dataset first (e.g. `bash scripts/download_data.sh`)."
+        )
     flights = {}
-    for f in list_flights():
+    for f in flight_names:
         X, y, meta = load_flight(f, hz)
         meta["kind"] = flight_kind(f)
         flights[f] = (X, y, meta)
@@ -83,6 +90,7 @@ def build_cache(hz=10.0, path=None):
     common = set.intersection(*(set(X.columns) for X, _, _ in flights.values()))
     cols = [c for c in next(iter(flights.values()))[0].columns if c in common]
     flights = {k: (X[cols], y, m) for k, (X, y, m) in flights.items()}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     pd.to_pickle(flights, path)
     return flights
 

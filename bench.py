@@ -236,7 +236,8 @@ class SPCARep:
     def fit(self, Z):
         sub = Z[np.random.RandomState(SEED).choice(len(Z), min(5000, len(Z)), replace=False)]
         k = PCA(n_components=0.95, svd_solver="full").fit(Z).n_components_
-        self.p = SparsePCA(n_components=k, alpha=0.5, max_iter=30, random_state=SEED, n_jobs=8).fit(sub)
+        self.p = SparsePCA(n_components=k, alpha=0.5, max_iter=30, random_state=SEED,
+                           n_jobs=min(8, os.cpu_count() or 1)).fit(sub)
         self.k = k
         S = self.p.transform(Z)
         self.s = S.std(0).astype(np.float32) + 1e-6
@@ -293,7 +294,8 @@ class SPCA(Method):
         A = np.concatenate(Ztr)
         sub = A[np.random.RandomState(SEED).choice(len(A), min(5000, len(A)), replace=False)]
         k = PCA(n_components=0.95, svd_solver="full").fit(A).n_components_
-        self.p = SparsePCA(n_components=k, alpha=0.5, max_iter=30, random_state=SEED, n_jobs=8).fit(sub)
+        self.p = SparsePCA(n_components=k, alpha=0.5, max_iter=30, random_state=SEED,
+                           n_jobs=min(8, os.cpu_count() or 1)).fit(sub)
         C = self.p.components_
         self.info = {"k": int(k), "sparsity": float((np.abs(C) < 1e-8).mean())}
 
@@ -832,4 +834,5 @@ if __name__ == "__main__":
             import traceback
             traceback.print_exc()
             print("FAILED", nm, e, flush=True)
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()

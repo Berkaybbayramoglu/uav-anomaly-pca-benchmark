@@ -9,6 +9,6 @@ clone GDN               d-ailin/GDN                   9853899
 clone mtad-gat-pytorch  ML4ITS/mtad-gat-pytorch       a371941
 clone Bi-VQRAE          tungk/Bi-VQRAE                bf92964
 clone usad              manigalati/usad               e25af45
-git -C GDN    apply ../../patches/GDN.patch    || echo "GDN yaması zaten uygulanmış olabilir"
-git -C TranAD apply ../../patches/TranAD.patch || echo "TranAD yaması zaten uygulanmış olabilir"
+git -C GDN    apply --check ../../patches/GDN.patch    2>/dev/null && git -C GDN    apply ../../patches/GDN.patch    || echo "GDN yaması zaten uygulanmış olabilir"
+git -C TranAD apply --check ../../patches/TranAD.patch 2>/dev/null && git -C TranAD apply ../../patches/TranAD.patch || echo "TranAD yaması zaten uygulanmış olabilir"
 echo "Hazır: $(ls)"

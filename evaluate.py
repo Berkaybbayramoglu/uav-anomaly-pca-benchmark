@@ -1,4 +1,5 @@
-"""results/*.pkl -> metrik tablosu (results/summary.csv) + kök neden + erken uyarı analizleri."""
+"""results/<fs>/*.pkl -> metrik tablosu (results/<fs>/summary.csv) + kök neden + erken uyarı analizleri."""
+import argparse
 import glob
 import os
 import pickle
@@ -8,9 +9,29 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", os.environ.get("FS", "phys"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "results", os.environ.get("FS", "phys"))
 PRE_WIN = 10.0
-TRIM_START, TRIM_END = 5.0, 3.0  # bench.py ile aynı: segment sınırı geçicileri değerlendirme dışı  # erken uyarı penceresi: arızadan önceki 10 s
+TRIM_START, TRIM_END = 5.0, 3.0  # bench.py ile aynı: segment sınırı geçicileri değerlendirme dışı
+
+
+def _safe_fname(name):
+    """Windows/cross-platform uyumlu dosya adı (| -> _OR_)."""
+    return name.replace("|", "_OR_")
+
+
+def _method_name(stem):
+    """Dosya adındaki _OR_ ayrıcısını metot adına (|) geri çevirir."""
+    return stem.replace("_OR_", "|")
+
+
+def _pkl_path(name, res_dir=None):
+    res_dir = res_dir or RES
+    safe = os.path.join(res_dir, f"{_safe_fname(name)}.pkl")
+    if os.path.exists(safe):
+        return safe
+    raw = os.path.join(res_dir, f"{name}.pkl")
+    return raw if os.path.exists(raw) else safe
 
 # Kök neden için fiziksel "beklenen" sinyal grupları (arıza tipi -> eksen/alt sistem anahtar kelimeleri)
 RCA_KEYS = {
@@ -156,7 +177,10 @@ def _budget_thr(res, agg="mean", max_fa=2):
 def ensemble(names, label, mode="max"):
     """Füzyon: her yöntemin skoru kendi (≤2 FA) bütçe eşiğine bölünür; mode=max -> VEYA mantığı, sum -> toplam.
     İlk yöntemin uçuş kümesi kullanılır (holdout pkl'leri ilk sıraya konunca alt kümede çalışır)."""
-    rs = [pickle.load(open(os.path.join(RES, f"{n}.pkl"), "rb")) for n in names]
+    rs = []
+    for n in names:
+        with open(_pkl_path(n), "rb") as f:
+            rs.append(pickle.load(f))
     thr = [_budget_thr(r) for r in rs]
     pf = {}
     for fn, d in rs[0]["per_flight"].items():
@@ -165,7 +189,9 @@ def ensemble(names, label, mode="max"):
         e["s_mean"] = e["s_max"] = np.maximum.reduce(parts) if mode == "max" else sum(parts)
         e["thr"] = {"mean": 1.0 if mode == "max" else float(len(rs)), "max": 1.0 if mode == "max" else float(len(rs))}
         pf[fn] = e
-    pickle.dump({"per_flight": pf, "folds": rs[0]["folds"]}, open(os.path.join(RES, f"{label}.pkl"), "wb"))
+    out_path = os.path.join(RES, f"{_safe_fname(label)}.pkl")
+    with open(out_path, "wb") as f:
+        pickle.dump({"per_flight": pf, "folds": rs[0]["folds"]}, f)
 
 
 COMBOS = [  # (isimler, etiket, mod)
@@ -182,13 +208,21 @@ COMBOS = [  # (isimler, etiket, mod)
 
 
 def main():
+    global RES
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--features", "--fs", dest="features", default=os.environ.get("FS", "phys"),
+                    help="results/<features> klasörü (varsayılan: FS ortam değişkeni veya 'phys')")
+    args = ap.parse_args()
+    RES = os.path.join(HERE, "results", args.features)
+    os.makedirs(RES, exist_ok=True)
     for names, label, mode in COMBOS:
-        if all(os.path.exists(os.path.join(RES, f"{n}.pkl")) for n in names):
+        if all(os.path.exists(_pkl_path(n)) for n in names):
             ensemble(names, label, mode)
     rows = []
     for p in sorted(glob.glob(os.path.join(RES, "*.pkl"))):
-        name = os.path.basename(p)[:-4]
-        res = pickle.load(open(p, "rb"))
+        name = _method_name(os.path.basename(p)[:-4])
+        with open(p, "rb") as f:
+            res = pickle.load(f)
         m, _ = metrics_for(res, "mean")
         mx, _ = metrics_for(res, "max")
         r = rca_eval(res)

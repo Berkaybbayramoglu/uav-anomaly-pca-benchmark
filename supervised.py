@@ -84,7 +84,7 @@ def main():
         Xtr, ytr = np.concatenate(Xs), np.concatenate(ys)
         clf = xgb.XGBClassifier(n_estimators=400, max_depth=5, learning_rate=0.05, subsample=0.8,
                                 colsample_bytree=0.5, scale_pos_weight=(ytr == 0).sum() / max(1, ytr.sum()),
-                                tree_method="hist", n_jobs=16, random_state=bench.SEED, eval_metric="logloss")
+                                tree_method="hist", n_jobs=-1, random_state=bench.SEED, eval_metric="logloss")
         clf.fit(Xtr, ytr)
         booster = clf.get_booster()
         for n in test:
@@ -109,7 +109,9 @@ def main():
         finfo.append(dict(fold=k, fit_s=0.0, n_train=len(ytr), n_feat=Xtr.shape[1]))
         print(label, "fold", k, "done", flush=True)
     out = os.path.join(bench.RES, fs, f"{label}.pkl")
-    pickle.dump({"per_flight": per_flight, "folds": finfo}, open(out, "wb"))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "wb") as f:
+        pickle.dump({"per_flight": per_flight, "folds": finfo}, f)
 
 
 if __name__ == "__main__":

@@ -1,16 +1,22 @@
-# İHA uçuş verisinde anomali tespiti, kök neden ve erken uyarı
+# İHA Uçuş Verisinde Anomali Tespiti, Kök Neden ve Erken Uyarı
 
-ALFA (CMU AirLab, sabit kanatlı İHA, 47 uçuş) veri seti üzerinde PCA türevlerinin (PCA, Sparse PCA, Kernel PCA, NLPCA, S-NLPCA, PCA-AAE) ve derin zaman serisi dedektörlerinin (LSTM-AE, GRU, USAD, TranAD, MTAD-GAT, GDN, VQRAE) aynı veri, aynı bölme ve aynı metriklerle karşılaştırması. Derin modellerin beşi yazarların resmî GitHub kodlarıyla çalıştırıldı. Veri hazırlığındaki her kararın literatür dayanağı aşağıda verildi.
+**Türkçe** | [English](README_ENG.md)
 
-*Benchmark of PCA-family dimensionality reduction and deep multivariate time-series anomaly detectors for fault detection, root cause analysis and early warning on the ALFA UAV dataset.*
+[![Veri Seti](https://img.shields.io/badge/Veri%20Seti-ALFA%20%28CC0%29-2f7a4a.svg)](https://kilthub.cmu.edu/articles/dataset/ALFA_A_Dataset_for_UAV_Fault_and_Anomaly_Detection/12707963)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-1d5c86.svg)](requirements.txt)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](requirements.txt)
+[![Rapor](https://img.shields.io/badge/Etkile%C5%9Fimli%20Rapor-report.html-a96300.svg)](report.html)
 
-Bu README, [`report.html`](report.html) raporundaki bütün sonuçları içerir. Grafikli sürüm için `report.html` dosyasını tarayıcıda açın. README `python build_readme.py` ile sonuç dosyalarından üretilir.
+ALFA (CMU AirLab, sabit kanatlı İHA, 47 uçuş) veri seti üzerinde PCA türevlerinin (**PCA, Sparse PCA, Kernel PCA, NLPCA, S-NLPCA, PCA-AAE**), fizik tabanlı girdi-çıktı modellerinin (**IO-ARX, IO-GRU**), derin zaman serisi dedektörlerinin (**LSTM-AE, GRU-Forecast, USAD, TranAD, MTAD-GAT, GDN, VQRAE**) ve denetimli **XGBoost + TreeSHAP** katmanının aynı veri, aynı 5 katlı uçuş bazlı bölme ve aynı metriklerle sistematik karşılaştırması. Derin modellerin beşi (`TranAD`, `GDN`, `MTAD-GAT`, `VQRAE`, `USAD`) yazarların resmî GitHub depolarıyla sabit commit'lerde çalıştırıldı. Veri hazırlığı ve deney tasarımındaki her kararın literatür dayanağı aşağıda verildi.
 
-## Özet
+> Bu README, [`report.html`](report.html) etkileşimli raporundaki bütün sonuçları içerir. Grafikli ve etkileşimli sürüm için `report.html` dosyasını tarayıcıda açabilirsiniz. Önceden hesaplanmış sonuçlar (`results/`, `report.html`) repoda hazırdır; tüm tablolar `python build_readme.py` ile otomatik olarak üretilir.
 
-- **Nihai model: XGBoost VEYA S-NLPCA.** AUROC 0.92. Motor arızaları 23/23 (1.2s) yakalandı. Hata durumuna giren uçuşlarda önceden uyarı oranı 25/26 (medyan 4.0 s önce).
-- **Görülmemiş arızaya dayanıklılık.** Bir arıza tipi eğitimden tamamen çıkarıldığında XGBoost tek başına 14/36 arıza yakaladı, füzyon 25/36.
-- **En büyük kazanç veri keşfinden.** Bağlam sinyallerini ve donmuş sensörleri ayıklamak PCA-SPE'nin AUROC'unu 0.69'dan 0.75'e çıkardı; motor tespiti 0/23'ten 14/23'e yükseldi. Denetimsiz en iyi yöntem S-NLPCA (0.80).
+## Özet Bulgular
+
+- **Nihai model: XGBoost VEYA S-NLPCA (`ENS_SUP-XGB|S-NLPCA`).** AUROC **0.92**. Motor arızaları **23/23 (1.2s)** yakalandı. Hata durumuna (≥10 m irtifa kaybı) giren uçuşlarda önceden uyarı oranı **25/26** (medyan **4.0 s** önce).
+- **Görülmemiş arızaya dayanıklılık.** Bir arıza tipi eğitimden tamamen çıkarıldığında XGBoost tek başına **14/36** arıza yakalarken, denetimsiz S-NLPCA ile VEYA füzyonu **25/36** arızaya ulaştı.
+- **En büyük kazanç veri keşfinden.** Bağlam sinyallerini, sızıntı kanallarını (`rc-in`) ve donmuş sensörleri ayıklamak PCA-SPE'nin AUROC'unu **0.69**'dan **0.75**'e çıkardı; motor tespiti **0/23**'ten **14/23**'e yükseldi. Denetimsiz en iyi yöntem **S-NLPCA (0.80)** oldu.
+- **Kök neden analizi.** Arıza tipi ayrıştırma doğruluğunda Sparse PCA (**%89**) en yüksek açıklanabilirliği sağladı; S-NLPCA ve TreeSHAP **%83** doğruluğa ulaştı.
 
 ## İçindekiler
 
@@ -25,12 +31,13 @@ Bu README, [`report.html`](report.html) raporundaki bütün sonuçları içerir.
 9. [Kök neden](#kök-neden)
 10. [Kendi veriniz için](#kendi-veriniz-için)
 11. [Kurulum ve çalıştırma](#kurulum-ve-çalıştırma)
-12. [Sınırlamalar](#sınırlamalar)
-13. [Kaynakça](#kaynakça)
+12. [Depo yapısı](#depo-yapısı)
+13. [Sınırlamalar](#sınırlamalar)
+14. [Kaynakça ve lisans](#kaynakça-ve-lisans)
 
 ## Nereden nereye
 
-Aynı veri, aynı 5 katlı bölme ve aynı yanlış alarm bütçesiyle (47 uçuşta en fazla 2 yanlış alarmlı uçuş) her adımın katkısı:
+Aynı veri, aynı 5 katlı uçuş bazlı bölme ve aynı yanlış alarm bütçesiyle (47 uçuşta en fazla 2 yanlış alarmlı uçuş) her adımın katkısı:
 
 | Adım | AUROC | Motor arızası tespiti | Hata durumundan önce uyarı | İlk 5 s'de yakalama |
 |---|---|---|---|---|
@@ -42,20 +49,20 @@ Aynı veri, aynı 5 katlı bölme ve aynı yanlış alarm bütçesiyle (47 uçu�
 | **6. Nihai: XGBoost VEYA S-NLPCA** | 0.92 | 23/23 (1.2s) | 25/26 | %69 |
 
 - **Denetimsiz taraf:** 0.69'dan 0.80'e çıktı. Kazancın çoğu veri keşfinden geldi, model değişikliğinin payı küçük.
-- **Denetimli katman:** motor arızası tespitini 0/23'ten 23/23 (0.9s)'e çıkardı.
+- **Denetimli katman:** motor arızası tespitini 0/23'ten 23/23 (0.9s)'e çıkardı ve medyan gecikmeyi 1 s'nin altına indirdi.
 - **Füzyon:** bilinen arızalarda biraz hız kaybı var (ilk 5 s'de yakalama %78 → %69). Karşılığında görülmemiş arıza tiplerinde yakalanan arıza 14/36'dan 25/36'ya çıktı ve hata durumundan önce uyarı 25/26'ya yükseldi.
-- **En iyi sonuç verenler:** etiketli veri varsa XGBoost, yoksa S-NLPCA ve NLPCA-AE. Kök neden açıklaması önemliyse Sparse PCA (arıza tipi doğruluğu %89).
+- **En iyi sonuç verenler:** etiketli veri varsa XGBoost, yoksa S-NLPCA ve NLPCA-AE. Kök neden açıklaması öncelikliyse Sparse PCA (arıza tipi doğruluğu %89).
 
 ## Sürüm 2'de neler değişti
 
-Bağlam sinyallerini ICC ile kontrol ederken bir veri kalitesi sorunu ortaya çıktı: **hava hızı sensörü 47 uçuşun 34'ünde sürekli 0 değeri veriyor** ve yalnızca Temmuz 2018 oturumlarında çalışıyor. Donmuş sensör taramasında iki sinyal daha bulundu: dikey hız hedefi 44/47, bir servo kanalı 45/47 uçuşta donmuş. Sürüm 1 bu sinyalleri içeriyordu ve "fizik türetilmiş" sinyaller de hava hızını kullandığı için yanlış hesaplanmıştı.
+Bağlam sinyallerini ICC (sınıf içi korelasyon) ile kontrol ederken kritik bir veri kalitesi sorunu ortaya çıktı: **hava hızı sensörü 47 uçuşun 34'ünde sürekli 0 değeri veriyor** ve yalnızca Temmuz 2018 oturumlarında çalışıyor. Donmuş sensör taramasında iki sinyal daha bulundu: dikey hız hedefi 44/47, bir servo kanalı 45/47 uçuşta donmuş. Sürüm 1 bu sinyalleri içeriyordu ve "fizik türetilmiş" sinyaller de hava hızını kullandığı için hatalı hesaplanmıştı.
 
 Düzeltmeler:
 
-- Eğitim uçuşlarının yarısından fazlasında donmuş olan her sinyal otomatik olarak atılıyor.
-- Bozuk sensörden türeyen sinyaller (hava hızı hatası, dikey hız hatası) ve uçuşa özgü görev parametresi olan komut hava hızı çıkarıldı.
-- Fizik türetilmiş sinyallerde hız olarak GPS yer hızı kullanılıyor.
-- Tüm deneyler baştan çalıştırıldı. Sürüm 1 sonuçları `results_v1/` klasöründe.
+- Eğitim uçuşlarının yarısından fazlasında donmuş (`std < 1e-6`) olan her sinyal otomatik olarak atılıyor (`FROZEN_FRAC = 0.5`).
+- Bozuk sensörden türeyen sinyaller (hava hızı hatası, dikey hız hedefi) ve uçuşa özgü görev parametresi olan komut hava hızı çıkarıldı.
+- Fizik türetilmiş sinyallerde (`phys_plus`) hız olarak GPS yer hızı (`vfr_hud/groundspeed`) kullanılıyor.
+- Tüm deneyler baştan çalıştırıldı. Sürüm 1 sonuçları karşılaştırma amacıyla `results_v1/` klasöründe arşivlendi.
 
 | Yöntem | AUROC · sürüm 1 | AUROC · sürüm 2 | Motor · sürüm 1 | Motor · sürüm 2 |
 |---|---|---|---|---|
@@ -73,9 +80,9 @@ Değişen sonuçlar:
 - **PCA-SPE ve Sparse PCA düştü.** Sürüm 1'deki skorun bir kısmı Temmuz oturumu ile diğer oturumlar arasındaki farktan geliyordu.
 - **Denetimsiz en iyi yöntem artık S-NLPCA.** Nihai modelin denetimsiz katmanı Sparse PCA'dan S-NLPCA'ya değişti.
 - **PCA'yı derin modellere girdi yapmak** sürüm 1'de karışık sonuç veriyordu; sürüm 2'de çoğunlukla zarar veriyor, yalnızca USAD ve VQRAE biraz iyileşiyor.
-- **Fizik türetilmiş sinyallerin** denetimli modele katkısı ortadan kalktı; nihai modele alınmadı.
+- **Fizik türetilmiş sinyallerin (`phys_plus`)** denetimli modele katkısı ortadan kalktı; nihai modele alınmadı.
 
-Değişmeyen sonuçlar: korelasyonlu sinyalleri budamak PCA'ya zarar veriyor; arızadan önce öncül sinyal yok; denetimli katman görmediği arıza tipinde zayıf kalıyor.
+Değişmeyen sonuçlar: korelasyonlu sinyalleri budamak PCA'ya zarar veriyor; arızadan önce öncül sinyal yok; denetimli katman eğitimde görmediği arıza tiplerinde tek başına zayıf kalıyor.
 
 ## Nihai model
 
@@ -92,26 +99,26 @@ flowchart LR
     A -. "yalnız Katman 1 tetiklediyse:<br/>yeni tip anomali → etiketle → yeniden eğit" .-> K2
 ```
 
-İki model paralel çalışır ve birbirini görmez. Her skor, en fazla 2 yanlış alarmlı uçuşa izin veren kendi eşiğine bölünür. Hangisi önce 1'i aşarsa alarm o anda verilir. Alarmı hangi katmanın verdiği de bilgi taşır.
+İki model paralel çalışır ve birbirini görmez. Her skor, en fazla 2 yanlış alarmlı uçuşa izin veren kendi eşiğine bölünür. Hangisi önce 1'i aşarsa alarm o anda verilir. Alarmı hangi katmanın tetiklediği de operasyonel bilgi taşır (bilinen arıza vs. yeni/bilinmeyen anomali).
 
 ### Bileşenler
 
-- **Katman 0 · Kürasyon:** her eğitim katında yalnızca eğitim uçuşlarıyla yapılır. Sabit ve birebir kopya sütunlar ile eğitim uçuşlarının yarısından fazlasında donmuş sensörler atılır. Bağlam sinyalleri ve pilot kumandası çıkarılır. Roll ve pitch takip hataları eklenir. Her dizinin ilk 5 s'si ve normal dizilerin son 3 s'si kırpılır. Sonuç 40 sinyal, z-skorlu.
-- **Katman 1 · S-NLPCA:** Kramer (1991) nonlineer PCA'sı; tek gizli katmanlı (128, tanh) darboğazlı bir otokodlayıcı. Darboğaz boyutu PCA'nın %95 varyans bileşen sayısı (katlara göre 15–16). Gizil koda ve ilk katman ağırlıklarına L1 cezası eklenir. Yalnızca normal veriyle eğitilir. Skor: sinyal başına kare hata, doğrulama medyanı ve IQR ile normalize edilir, sinyaller üzerinden ortalanır, 1 s nedensel hareketli ortalamadan geçer.
-- **Katman 2 · XGBoost:** 400 ağaç, derinlik 5, öğrenme oranı 0.05, sınıf dengesi ağırlıklı. Girdi: ham sinyaller, 1 s ortalama, 2 s standart sapma, 1 s değişim, PCA-SPE artık kareleri ve IO-ARX (komut → tepki) artıkları. Hedef: her 0.1 s'de "arıza var mı". Kök neden TreeSHAP ile sinyal bazında toplanır.
-- **Karar:** füzyon = max(s₁/eşik₁, s₂/eşik₂). Eşikler kabul edilebilir yanlış alarm oranına göre seçilir; bu çalışmada 47 uçuşta en fazla 2 yanlış alarmlı uçuş.
+- **Katman 0 · Kürasyon:** her eğitim katında yalnızca eğitim uçuşlarıyla öğrenilir. Sabit ve birebir kopya sütunlar ile eğitim uçuşlarının yarısından fazlasında donmuş sensörler atılır. Bağlam sinyalleri ve pilot kumandası (`rc-in`) çıkarılır. Roll ve pitch takip hataları (`komut − ölçüm`) eklenir. Her dizinin ilk 5 s'si ve normal dizilerin son 3 s'si kırpılır. Sonuç: 40 fiziksel sinyal, z-skorlu (`[-10, 10]` kırpılmış).
+- **Katman 1 · S-NLPCA:** Kramer (1991) nonlineer PCA'sı; tek gizli katmanlı (128 nöron, `tanh`) darboğazlı otokodlayıcı. Darboğaz boyutu PCA'nın %95 varyans bileşen sayısıdır (katlara göre 15–16). Gizil koda (`1e-3`) ve ilk katman ağırlıklarına (`1e-4`) L1 cezası eklenir. Yalnızca normal veriyle eğitilir. Skor: sinyal başına kare hata, doğrulama medyanı ve IQR ile normalize edilir, sinyaller üzerinden ortalanır, 1 s nedensel hareketli ortalamadan geçer.
+- **Katman 2 · XGBoost:** 400 ağaç, derinlik 5, öğrenme oranı 0.05, sınıf dengesi ağırlıklı (`scale_pos_weight`). Girdiler: ham sinyaller, 1 s ortalama, 2 s standart sapma, 1 s fark, PCA-SPE artık kareleri ve IO-ARX (`komut → tepki`) artıkları (~300 öznitelik). Hedef: her 0.1 s'de arıza olasılığı (0.5 s nedensel hareketli ortalama). Kök neden TreeSHAP ile temel sinyallere toplanır.
+- **Karar (VEYA Füzyonu):** `füzyon = max(s₁/eşik₁, s₂/eşik₂)`. Eşikler kabul edilebilir yanlış alarm oranına göre seçilir; bu çalışmada 47 uçuşta en fazla 2 yanlış alarmlı uçuş bütçesi kullanıldı.
 
 ### Performans
 
 | Yöntem | Tür | AUROC | AUPRC | ≤5 s tespit | Medyan gecikme | Hata durumundan önce uyarı | Motor | Aileron | Rudder | Elevatör | Kök neden: arıza tipi doğruluğu | Kod |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | SUP-XGB | Denetimli XGBoost | 0.94 | 0.88 | %78 | 1.0 s | 24/26 | 23/23 (0.9s) | 4/7 (4.7s) | 3/4 (1.5s) | 1/2 (4.0s) | %83 | bu çalışma |
-| SUP-XGB-SPCA |  | 0.94 | 0.87 | %78 | 0.9 s | 24/26 | 23/23 (0.9s) | 2/7 (2.7s) | 3/4 (2.4s) | 1/2 (4.2s) | %81 | bu çalışma |
+| SUP-XGB-SPCA | Denetimli XGBoost (Sparse PCA artıklı) | 0.94 | 0.87 | %78 | 0.9 s | 24/26 | 23/23 (0.9s) | 2/7 (2.7s) | 3/4 (2.4s) | 1/2 (4.2s) | %81 | bu çalışma |
 | **ENS_SUP-XGB\|S-NLPCA** | Füzyon (VEYA) | 0.92 | 0.80 | %69 | 1.3 s | 25/26 | 23/23 (1.2s) | 3/7 (11.0s) | 3/4 (0.4s) | 2/2 (6.7s) | %83 | bu çalışma |
 | ENS_SUP-XGB\|SparsePCA | Füzyon (VEYA) | 0.91 | 0.80 | %69 | 1.4 s | 24/26 | 23/23 (1.2s) | 3/7 (12.5s) | 4/4 (0.4s) | 2/2 (7.7s) | %83 | bu çalışma |
-| ENS_SUP-XGB\|PCA-SPE |  | 0.91 | 0.80 | %69 | 1.4 s | 24/26 | 23/23 (1.2s) | 3/7 (12.5s) | 4/4 (0.4s) | 2/2 (7.3s) | %83 | bu çalışma |
+| ENS_SUP-XGB\|PCA-SPE | Füzyon (VEYA) | 0.91 | 0.80 | %69 | 1.4 s | 24/26 | 23/23 (1.2s) | 3/7 (12.5s) | 4/4 (0.4s) | 2/2 (7.3s) | %83 | bu çalışma |
 
-Bilinen arızalarda füzyon XGBoost'tan biraz daha yavaş, çünkü aynı yanlış alarm bütçesi iki model arasında paylaşılıyor. Buna karşılık hata durumundan önce uyarıda füzyon daha iyi. Asıl kazanç görülmemiş arızalarda:
+Bilinen arızalarda füzyon XGBoost'tan biraz daha yavaş, çünkü aynı yanlış alarm bütçesi iki model arasında paylaşılıyor. Buna karşılık hata durumundan önce uyarıda füzyon daha iyi (25/26). Asıl kazanç eğitimde hiç görülmemiş arıza tiplerinde ortaya çıkıyor:
 
 | Test edilen arıza | XGBoost, eğitimde görmüş | XGBoost, hiç görmemiş | S-NLPCA tek başına | Füzyon, XGBoost görmemiş |
 |---|---|---|---|---|
@@ -121,13 +128,13 @@ Bilinen arızalarda füzyon XGBoost'tan biraz daha yavaş, çünkü aynı yanlı
 | Elevatör | 1/2 (4.0s) | 1/2 (3.9s) | 2/2 (6.7s) | 2/2 (6.8s) |
 | **Toplam** | – | 14/36 | 22/36 | **25/36** |
 
-Her satırda o arıza tipi eğitimden tamamen çıkarılıp yalnızca o tip ve normal uçuşlarla test edildi. S-NLPCA sütunu 47 uçuşluk ana deneyden. Aileron arızaları hâlâ zayıf nokta; bu arızaların çoğunda otopilot sapmayı birkaç saniye içinde telafi ediyor.
+Her satırda o arıza tipi eğitimden tamamen çıkarılıp yalnızca o tip ve normal uçuşlarla test edildi. S-NLPCA sütunu 47 uçuşluk ana deneyden alınmıştır. Aileron arızaları hâlâ zayıf nokta; bu arızaların çoğunda otopilot sapmayı birkaç saniye içinde telafi ediyor.
 
-**Örnek uçuş** (2018-07-30-16-39-00_1_engine_failure, motor arızası): arıza 0 s'de, hata durumu (≥10 m irtifa kaybı) 9.2 s'de. S-NLPCA 9.5 s'de (hata durumundan sonra), XGBoost 0.6 s'de, füzyon 0.8 s'de alarm verdi; yani hata durumundan 8.4 s önce.
+**Örnek uçuş** (`2018-07-30-16-39-00_1_engine_failure`, motor arızası): arıza 0 s'de, hata durumu (≥10 m irtifa kaybı) 9.2 s'de gerçekleşiyor. S-NLPCA 9.5 s'de (hata durumundan sonra), XGBoost 0.6 s'de, füzyon ise 0.8 s'de alarm verdi; yani hata durumundan **8.4 s önce**.
 
 ## Kararlar ve literatür dayanakları
 
-Tür sütunu: **Literatür** doğrudan yayına dayanıyor. **Literatür + veri** yayına dayanıyor ve bu çalışmanın deneyiyle doğrulandı. **Tasarım kararı** literatürde doğrudan karşılığı yok; ilgili literatür ve gerekçe verildi. Köşeli parantezdeki numaralar [Kaynakça](#kaynakça) bölümüne karşılık geliyor.
+Tür sütunu: **Literatür** doğrudan yayına dayanıyor. **Literatür + veri** yayına dayanıyor ve bu çalışmanın deneyiyle doğrulandı. **Tasarım kararı** literatürde doğrudan karşılığı yok; ilgili literatür ve gerekçe verildi. Köşeli parantezdeki numaralar [Kaynakça](#kaynakça-ve-lisans) bölümüne karşılık gelir.
 
 | Karar | Dayanak | Tür |
 |---|---|---|
@@ -151,13 +158,16 @@ Tür sütunu: **Literatür** doğrudan yayına dayanıyor. **Literatür + veri**
 
 ## Veri seti
 
-**ALFA** [45]: CMU, Carbon-Z sabit kanatlı İHA, 47 otonom uçuş. 10'u normal, 37'si arızalı (23 motor, 7 aileron, 4 rudder, 2 elevatör, 1 karma). Lisans CC0. Arızalar gerçek uçuşta oluşturulmuş ve arıza anı etiketli. Veri 36 ROS topic'inden geliyor ve çoğu sütun birbirinden türetilmiş.
+**ALFA** [45] (CMU AirLab, Carbon-Z sabit kanatlı İHA, CC0 lisansı): 47 otonom uçuş. Arızalar gerçek uçuşta enjekte edilmiş ve arıza anı ROS `failure_status-*` topic'i ile etiketlenmiştir. Veri 36 ROS topic'inden gelir ve 10 Hz ortak zaman ızgarasına hizalanır; sütunların çoğu birbirinden türetilmiş sensör/durum kanallarıdır.
+
+- **Normal / etiketsiz (11 uçuş):** 10 `no_failure` uçuşu + arıza etiketi bulunmayan 1 `no_ground_truth` uçuşu (`alfa_loader.py` tarafından normal olarak işlenir).
+- **Etiketli arızalı (36 uçuş):** 23 motor (`engine`), 7 aileron (1 çift aileron dâhil), 4 rudder (1 karma `rudder_zero__left_aileron` uçuşu dâhil), 2 elevatör.
 
 ## Veri keşfi
 
 İndirgeme hunisi:
 
-| Ham sayısal sütun | Sabit olmayan | Kopyasız | \|r\| > 0.99 grupları birleşince | Fiziksel küme | PCA bileşeni (%95 varyans) |
+| Ham sayısal sütun | Sabit olmayan | Kopyasız | \|r\| > 0.99 grupları birleşince | Fiziksel küme (`phys`) | PCA bileşeni (%95 varyans) |
 |---|---|---|---|---|---|
 | 392 | 131 (261 sabit) | 124 | 77 | 40 (bağlam, sızıntı, donmuş sensör ✕) | 15–16 |
 
@@ -168,7 +178,7 @@ Tür sütunu: **Literatür** doğrudan yayına dayanıyor. **Literatür + veri**
 - **Bağlam sinyalleri:** 124 sütunun yaklaşık yarısı uçuştan uçuşa değişen ama arızayla ilgisiz bilgi: konum, irtifa seviyesi, basınç, sıcaklık, manyetometre, yön açısı. ICC (sınıf içi korelasyon) uçuş düzeyindeki bağlamı (konum, basınç, sıcaklık, hedef koordinatlar; ICC ≈ 1) buluyor, yöne bağlı sinyalleri bulamıyor (elle seçimi ayırma AUROC'u 0.602).
 - **Donmuş sensörler:** hava hızı sensörü 47 uçuşun 34'ünde 0 veriyor; dikey hız hedefi 44/47, bir servo kanalı 45/47 uçuşta donmuş. Bu sinyaller tutulursa oturum farkı arıza gibi görünür.
 - **Mod geçişleri:** normal uçuşlardaki en yüksek skorların hepsi dizilerin ilk 2–3 s'sinde veya son anında çıkıyor; bunlar otonom moda giriş ve çıkış anları.
-- **Hata durumu zamanlaması:** motor arızasından sonra ≥10 m irtifa kaybına 3.3–17 s içinde giriliyor (medyan ~7 s). 26 uçuş bu duruma giriyor.
+- **Hata durumu zamanlaması:** motor arızasından sonra ≥10 m irtifa kaybına 3.3–17 s içinde giriliyor (medyan ~7 s). 26 uçuş bu duruma giriyor (23 motor arızasının tamamı, 2 elevatör, 1 aileron).
 - **Öncül yok:** arızadan önceki 10 s, tüm yöntemlerde normal uçuştan ayırt edilemiyor (AUROC 0.40–0.53). ALFA'da arızalar ani enjekte edildiği için bu beklenen bir sonuç.
 
 ### Veri keşfi seçenekleri ve dedektörler
@@ -180,7 +190,7 @@ Tür sütunu: **Literatür** doğrudan yayına dayanıyor. **Literatür + veri**
 | Fiziksel + korelasyon budama | 0.70 | 13/23 (12.5s) | 0.88 | %75 |
 | Fiziksel + fizik türetilmiş | 0.75 | 14/23 (11.7s) | 0.93 | %81 |
 
-Naif kümede XGBoost çalıştırılmadı. Motor tespiti ≤2 yanlış alarmlı uçuş bütçesinde. MTAD-GAT 124 sütunla 8 GB GPU'da bellek yetersizliğine düştü; özellik-dikkat katmanı sütun sayısının karesiyle büyüyor.
+Naif kümede (`all`) XGBoost çalıştırılmadı. Motor tespiti ≤2 yanlış alarmlı uçuş bütçesinde verilmiştir. MTAD-GAT 124 sütunla 8 GB GPU'da bellek yetersizliğine (CUDA OOM) düştü; özellik-dikkat katmanı sütun sayısının karesiyle büyür.
 
 Ayrıntılı kıyas (öznitelik kümesi × dedektör × füzyon):
 
@@ -207,15 +217,15 @@ Ayrıntılı kıyas (öznitelik kümesi × dedektör × füzyon):
 
 ## Deney protokolü
 
-- **Bölme:** uçuş bazında 5 kat, arıza tipleri katlara dengeli dağıtıldı [29].
-- **Eğitim:** normal uçuşlar ve arızalı uçuşların arıza öncesi kısmı (t_arıza − 1 s'ye kadar). Eğitim uçuşlarının %20'si doğrulama için ayrıldı.
-- **Ortak skor:** her yöntem orijinal sinyal uzayında işaretli artık üretiyor. Sinyal başına hata doğrulama medyanı ve IQR ile normalize edilip ortalanıyor, 1 s nedensel hareketli ortalamadan geçiyor.
-- **Metrikler:** nokta bazlı AUROC/AUPRC (point-adjust yok). Olay bazlı metrikler 47 uçuşta en fazla 2 yanlış alarmlı uçuş bütçesinde: ilk 5 s'de tespit oranı, medyan gecikme, hata durumundan önce uyarı.
-- **Kök neden:** arızadan sonraki 5 s'deki sinyal başına hata vektöründen birini-dışarıda-bırak en yakın merkez ile arıza tipi sınıflaması.
+- **Bölme:** uçuş bazında 5 katlı gruplu çapraz doğrulama, arıza tipleri katlara dengeli dağıtıldı [29]. Aynı uçuş asla hem eğitim hem testte yer almaz.
+- **Eğitim:** normal uçuşlar ve arızalı uçuşların arıza öncesi kısmı (`t_arıza − 1 s`'ye kadar). Eğitim uçuşlarının %20'si doğrulama (erken durdurma, medyan/IQR normalizasyonu, eşik) için ayrıldı.
+- **Ortak skor:** her yöntem orijinal z-skorlu sinyal uzayında işaretli artık üretir. Sinyal başına kare hata, doğrulama medyanı ve IQR ile normalize edilip ortalanır, ardından 1 s nedensel hareketli ortalamadan geçer.
+- **Metrikler:** nokta bazlı AUROC/AUPRC (**point-adjust yok**). Olay bazlı metrikler 47 uçuşta en fazla 2 yanlış alarmlı uçuş bütçesinde hesaplandı: ilk 5 s'de tespit oranı, medyan gecikme, hata durumundan önce uyarı.
+- **Kök neden:** arızadan sonraki ilk 5 s'deki sinyal başına atıf vektöründen birini-dışarıda-bırak (LOO) kosinüs en yakın merkez ile arıza tipi sınıflaması ve top-5 fiziksel kanal isabeti.
 
 ## Denetimsiz dedektörlerin karşılaştırması
 
-Fiziksel öznitelik kümesi, AUROC'a göre sıralı. Olay sütunları ≤2 yanlış alarmlı uçuş bütçesinde; arıza sütunlarında "yakalanan/toplam (medyan gecikme)".
+Fiziksel öznitelik kümesi (`phys`), AUROC'a göre sıralı. Olay sütunları ≤2 yanlış alarmlı uçuş bütçesinde; arıza sütunlarında `yakalanan/toplam (medyan gecikme)` gösterilir.
 
 | Yöntem | Tür | AUROC | AUPRC | ≤5 s tespit | Medyan gecikme | Hata durumundan önce uyarı | Motor | Aileron | Rudder | Elevatör | Kök neden: arıza tipi doğruluğu | Kod |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -244,11 +254,11 @@ Fiziksel öznitelik kümesi, AUROC'a göre sıralı. Olay sütunları ≤2 yanl�
 | IO-GRU | Girdi-çıktı, GRU | 0.62 | 0.29 | %8 | 9.2 s | 1/26 | 2/23 (13.8s) | 1/7 (25.0s) | 3/4 (0.7s) | 2/2 (9.2s) | %78 | bu çalışma |
 | IO-ARX | Girdi-çıktı, doğrusal | 0.57 | 0.21 | %8 | 7.2 s | 0/26 | 3/23 (13.6s) | 0/7 | 3/4 (0.6s) | 0/2 | %64 | bu çalışma |
 
-Nonlineer PCA (NLPCA-AE ve seyrek sürümü S-NLPCA) en iyi sonucu verdi, onu TranAD (0.78) izliyor. Bütün denetimsiz yöntemler dar bir aralıkta ve hiçbiri motor arızasını ~10 s'den önce yakalayamıyor. Bu, doğru değerlendirildiğinde basit yöntemlerin yeni derin modellerle başa baş olduğu bulgusuyla uyumlu (Sarfraz ve ark., ICML 2024, "Quo Vadis, Unsupervised Time Series Anomaly Detection?"; Liu & Paparrizos, NeurIPS 2024, TSB-AD).
+Nonlineer PCA (**NLPCA-AE** ve seyrek sürümü **S-NLPCA**) en iyi sonucu verdi, onu **TranAD (0.78)** izliyor. Bütün denetimsiz yöntemler dar bir aralıkta ve hiçbiri motor arızasını ~10 s'den önce yakalayamıyor. Bu bulgu, doğru değerlendirildiğinde basit yöntemlerin yeni derin modellerle başa baş olduğunu gösteren güncel benchmark çalışmalarıyla uyumludur (Sarfraz ve ark., ICML 2024, *"Quo Vadis, Unsupervised Time Series Anomaly Detection?"*; Liu & Paparrizos, NeurIPS 2024, *TSB-AD*).
 
 - **S-NLPCA:** "S-NLPCA" adıyla bir anomali makalesi bulunamadı; bu yüzden Kramer NLPCA'sına [46] L1 seyreklik eklenerek bu çalışmada uygulandı. Seyreklik sonucu belirgin değiştirmedi.
-- **PCA-AAE:** makalenin (Ali & Almisbahi, Electronics 2025) kodu yok; tarife göre uygulanan sürüm PCA-SPE'nin altında kaldı.
-- **VQRAE:** resmî koduyla çalıştı (QRNN çekirdeği yerine reponun saf PyTorch yolu), ama bu veride zayıf.
+- **PCA-AAE:** makalenin (Ali & Almisbahi, Electronics 2025) kodu yayımlanmadığı için tarife göre uygulandı; PCA-SPE'nin altında kaldı.
+- **VQRAE:** resmî koduyla çalıştı (CuPy çekirdeği yerine reponun saf PyTorch yolu), ancak bu veride zayıf kaldı.
 
 ### PCA, derin modellerin girdisi olarak
 
@@ -266,7 +276,7 @@ Düzeltilmiş veride PCA girdisi yalnızca USAD ve VQRAE'yi biraz iyileştirdi; 
 
 ## Kök neden
 
-Her arıza tipinde en sık ilk-4'e giren sinyaller (parantez içinde kaç uçuşta girdiği):
+Her arıza tipinde en sık ilk-5'e giren sinyallerden ilk 3'ü (parantez içinde kaç uçuşta girdiği):
 
 | Arıza | S-NLPCA | Sparse PCA | XGBoost (TreeSHAP) |
 |---|---|---|---|
@@ -275,59 +285,118 @@ Her arıza tipinde en sık ilk-4'e giren sinyaller (parantez içinde kaç uçuş
 | Elevatör | `der/pitch_err` (2)<br>`nav_info-pitch/commanded` (1)<br>`rc-out/channels1` (1) | `der/pitch_err` (2)<br>`nav_info-errors/alt_error` (1)<br>`rc-out/channels1` (1) | `nav_info-errors/alt_error` (2)<br>`rc-out/channels4` (2)<br>`vfr_hud/throttle` (2) |
 | Rudder | `rc-out/channels4` (4)<br>`rc-out/channels3` (3)<br>`imu-data/linear_acceleration.y` (3) | `der/roll_err` (4)<br>`rc-out/channels3` (3)<br>`rc-out/channels4` (3) | `rc-out/channels4` (4)<br>`rc-out/channels3` (4)<br>`nav_info-errors/alt_error` (3) |
 
-Motor arızasında üç yöntem de aynı zinciri buluyor: motor duruyor, otopilot gaz komutunu (`vfr_hud/throttle`, gaz servo kanalı) artırıyor ama uçak hızlanmıyor ve irtifa hatası büyüyor. Kontrol yüzeyi arızalarında atıf servo kanallarına ve takip hatalarına gidiyor. Kök neden isabetinde Sparse PCA (%89) S-NLPCA'dan (%83) iyi; açıklama ön plandaysa Katman 1'e Sparse PCA eklenebilir.
+Motor arızasında üç yöntem de aynı fiziksel zinciri buluyor: motor duruyor, otopilot gaz komutunu (`vfr_hud/throttle`, gaz servo kanalı `rc-out/channels2`) artırıyor ama uçak hızlanmıyor ve irtifa/hız hatası büyüyor. Kontrol yüzeyi arızalarında atıf ilgili servo kanallarına ve takip hatalarına gidiyor. Kök neden ayrıştırmada Sparse PCA (**%89**) S-NLPCA'dan (**%83**) iyi; açıklanabilirlik ön plandaysa Katman 1'e Sparse PCA eklenebilir.
 
 ## Kendi veriniz için
 
-1. İndirgeme hunisini çalıştırın (`eda.py`) ve donmuş sensör taramasını yapın: her sütun için uçuş başına standart sapmaya bakın.
+1. İndirgeme hunisini çalıştırın (`eda.py`) ve donmuş sensör taramasını yapın: her sütun için uçuş başına standart sapmayı kontrol edin.
 2. Sütunları "dinamik / komut / bağlam / türetilmiş" olarak sınıflandırın. ICC (`icc_context.py`) uçuş düzeyindeki bağlamı otomatik bulur; yöne bağlı sinyaller için alan bilgisi gerekir.
-3. Öncül testini yapın. Arızadan önceki pencerede sinyal varsa gerçek "10 s önceden tahmin" mümkün; yoksa hedef "hata durumundan önce uyarı" olmalı.
-4. Yükleyiciyi değiştirip `bench.py`, `supervised.py` ve `evaluate.py`'yi aynen çalıştırın. Görülmemiş arıza testini mutlaka yapın.
-5. Uçuş fazı etiketiniz varsa normal davranışı faza göre modelleyin [23][25]; mod geçişi kırpmasının yerini bu almalı.
+3. Öncül testini yapın. Arızadan önceki pencerede sinyal varsa gerçek erken tahmin mümkündür; yoksa hedef "hata durumundan önce uyarı" olmalıdır.
+4. `alfa_loader.py` yerine kendi veri yükleyicinizi koyup `bench.py`, `supervised.py` ve `evaluate.py`'yi aynen çalıştırın. Görülmemiş arıza testi (`--holdout_kind`) mutlaka yapılmalıdır.
+5. Uçuş fazı etiketiniz varsa normal davranışı faza göre modelleyin [23][25]; mod geçişi kırpmasının yerini bu almalıdır.
 
 ## Kurulum ve çalıştırma
 
-```bash
-pip install numpy pandas scikit-learn torch torch-geometric xgboost matplotlib
-bash scripts/download_data.sh      # ALFA verisi -> data/processed (~850 MB)
-bash scripts/setup_repos.sh        # resmî yöntem repoları -> repos/ (sabit commit + uyumluluk yamaları)
+Bu depo **Linux, macOS ve Windows** üzerinde ve hem **GPU (CUDA)** hem **CPU** ile çalışacak şekilde hazırlanmıştır (makineye özel hiçbir dosya yolu içermez).
 
-python alfa_loader.py                                       # 10 Hz birleşik önbellek: data/alfa_10hz.pkl
-python eda.py                                               # indirgeme hunisi, PCA varyansı
-python icc_context.py                                       # ICC ile bağlam sinyali analizi
-python bench.py --features phys                             # denetimsiz yöntemlerin tümü
-python bench.py --features phys --methods PCA-SPE S-NLPCA   # yalnız seçilenler
-python supervised.py --features phys                        # XGBoost + TreeSHAP
-python supervised.py --features phys --holdout_kind engine  # görülmemiş arıza testi
-FS=phys python evaluate.py                                  # metrikler + füzyonlar -> results/phys/summary.csv
-python build_report.py                                      # report.html
-python build_readme.py                                      # README.md
+### 1. Ortam kurulumu
+
+```bash
+git clone https://github.com/Berkaybbayramoglu/uav-anomaly-pca-benchmark.git
+cd uav-anomaly-pca-benchmark
+python -m venv .venv
 ```
 
-`run_v3.sh` bütün deneyleri sırayla çalıştırır (RTX 4070 8 GB ile ~2 saat).
+Sanal ortamı etkinleştirin ve bağımlılıkları kurun:
 
-| Dosya | İçerik |
+- **Linux / macOS:**
+  ```bash
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  .venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  ```
+
+> **Not:** `torch-geometric` yalnızca **GDN** modeli için gereklidir. Yalnızca diğer modelleri çalıştıracaksanız `torch-geometric` kurulumunu atlayabilirsiniz. PyTorch'un CUDA destekli sürümü için [pytorch.org](https://pytorch.org/get-started/locally/) kurulum komutunu kullanın.
+
+### 2. Sadece mevcut sonuçları incelemek isterseniz
+
+Önceden hesaplanmış tüm deney sonuçları (`results/`) ve etkileşimli rapor (`report.html`) repoda mevcuttur. Veri indirmeden doğrudan çalıştırabilirsiniz:
+
+```bash
+python evaluate.py --features phys   # results/phys/summary.csv üretir
+python build_report.py               # report.html üretir
+python build_readme.py               # README.md ve README_ENG.md üretir
+```
+
+### 3. Deneyleri sıfırdan yeniden çalıştırmak için
+
+```bash
+# 1) ALFA veri setini indir (~272 MB zip -> ~850 MB CSV) ve 10 Hz önbellek oluştur
+bash scripts/download_data.sh        # data/processed/
+python alfa_loader.py                # data/alfa_10hz.pkl
+
+# 2) Resmî derin model depolarını sabit commit'lerde indir ve uyumluluk yamalarını uygula
+bash scripts/setup_repos.sh          # repos/ (TranAD, GDN, MTAD-GAT, Bi-VQRAE, USAD)
+
+# 3) Veri keşfi ve ICC bağlam analizi
+python eda.py
+python icc_context.py
+
+# 4) Denetimsiz karşılaştırma (tümü veya seçili yöntemler)
+python bench.py --features phys
+python bench.py --features phys --methods PCA-SPE S-NLPCA
+
+# 5) Denetimli XGBoost + TreeSHAP ve görülmemiş arıza testi
+python supervised.py --features phys
+python supervised.py --features phys --holdout_kind engine
+
+# 6) Değerlendirme ve füzyonlar (Linux/macOS/Windows uyumlu)
+python evaluate.py --features phys
+```
+
+Bütün v2/v3 deneylerini sırayla çalıştırmak için (Linux/macOS/Git Bash):
+
+```bash
+bash run_v3.sh
+```
+
+> **Donanım notu:** Tüm paketin (`run_v3.sh`) tek seferde çalışması 8 GB VRAM'li bir GPU'da yaklaşık 2 saat sürer. `PYTHON=/yol/python bash run_v3.sh` ile belirli bir Python yorumlayıcısı seçilebilir. GPU yoksa kod otomatik olarak CPU'ya düşer (derin zaman serisi modelleri daha yavaş çalışır).
+
+## Depo yapısı
+
+| Dosya / Klasör | İçerik |
 |---|---|
-| `alfa_loader.py` | 36 ROS topic'ini 10 Hz tek tabloya hizalar, arıza anı etiketlerini çıkarır |
-| `bench.py` | öznitelik kümeleri, ön işleme, bütün denetimsiz yöntemler, ortak protokol |
-| `supervised.py` | XGBoost erken uyarı katmanı, TreeSHAP kök neden, `--holdout_kind`, `--sub spca` |
-| `evaluate.py` | AUROC/AUPRC, bütçe bazlı olay metrikleri, kök neden değerlendirmesi, füzyonlar |
-| `eda.py`, `icc_context.py` | veri keşfi |
-| `build_report.py`, `report_template.html`, `report.html` | rapor |
-| `build_readme.py` | bu README |
-| `results/` | her yöntemin uçuş başına skorları (`*.pkl`) ve özet tablolar (`summary.csv`) |
-| `results_v1/` | hava hızı sensörü düzeltmesinden **önceki** sonuçlar; güncel değil |
-| `patches/` | GDN (PyG ≥2) ve TranAD (torch ≥2) için tek satırlık uyumluluk yamaları |
+| `alfa_loader.py` | 36 ROS topic'ini 10 Hz ortak zaman ızgarasına hizalar, arıza anı etiketlerini çıkarır |
+| `bench.py` | Öznitelik kümeleri (`all`, `phys`, `phys_pruned`, `phys_plus`), ön işleme, tüm denetimsiz yöntemler ve ortak protokol |
+| `supervised.py` | XGBoost erken uyarı katmanı, TreeSHAP kök neden analizi, `--holdout_kind`, `--sub spca` |
+| `evaluate.py` | AUROC/AUPRC, sabit yanlış alarm bütçeli olay metrikleri, kök neden değerlendirmesi ve füzyonlar |
+| `eda.py`, `icc_context.py` | İndirgeme hunisi, PCA varyans analizi ve ICC bağlam doğrulaması |
+| `build_report.py`, `report_template.html`, `report.html` | Etkileşimli HTML rapor üreticisi ve çıktısı |
+| `build_readme.py` | `README.md` (TR) ve `README_ENG.md` (EN) üreticisi |
+| `scripts/download_data.sh` | ALFA veri setini CMU Figshare kaynağından indirir |
+| `scripts/setup_repos.sh` | 5 resmî derin model deposunu sabit commit'lerde indirir ve yamaları uygular |
+| `patches/` | `GDN` (PyG ≥2) ve `TranAD` (PyTorch ≥2) için tek satırlık uyumluluk yamaları |
+| `run_all.sh`, `run_v2.sh`, `run_v3.sh` | Toplu deney koşu betikleri |
+| `requirements.txt` | Python bağımlılıkları |
+| `results/` | Güncel (sürüm 2) uçuş bazlı skor dosyaları (`*.pkl`), özet tablolar (`summary.csv`) ve rapor verisi |
+| `results_v1/` | Hava hızı sensörü düzeltmesinden **önceki** (sürüm 1) arşiv sonuçları |
 
 ## Sınırlamalar
 
-- Küçük veri: 37 arızalı uçuş, bazı tiplerde 2–7 örnek. Tek tohum ve 5 kat kullanıldı. ±0.03 AUROC farklarını anlamlı saymayın.
-- Hiperparametreler resmî repoların varsayılanları; yöntem başına ayar yapılmadı.
-- GDN (PyG ≥2) ve TranAD (torch ≥2) için tek satırlık uyumluluk yamaları yapıldı. VQRAE'de cupy çekirdeği yerine reponun saf PyTorch yolu kullanıldı. PCA-AAE ve S-NLPCA bu çalışmada uygulandı.
-- Bütçe bazlı olay metrikleri test etiketleriyle seçilen bir işletim noktasıdır, dağıtım performansı değildir. Doğrulama eşiğiyle elde edilen değerler `results/phys/summary.csv` dosyasında.
-- Hava hızı sensörü çıkarıldığı için motor arızasının en doğrudan fiziksel belirtisi kullanılmadı.
+- **Küçük veri seti:** 36 etiketli arızalı uçuş (bazı tiplerde 2–7 örnek). Tek rastgele tohum (`SEED=0`) ve 5 kat kullanıldı; ±0.03 AUROC farkları istatistiksel olarak anlamlı sayılmamalıdır.
+- **Hiperparametreler:** resmî depoların varsayılan ayarları kullanıldı; yöntem başına hiperparametre araması yapılmadı.
+- **Uyumluluk yamaları:** GDN (PyG ≥2) ve TranAD (PyTorch ≥2) için tek satırlık uyumluluk yamaları uygulandı (`patches/`). VQRAE'de CuPy çekirdeği yerine deponun saf PyTorch yolu kullanıldı. Resmî kodu bulunmayan PCA-AAE ve S-NLPCA bu çalışmada uygulandı.
+- **Bütçe bazlı olay metrikleri:** test etiketleriyle seçilen bir işletim noktasıdır (ROC eğrisindeki bir nokta gibi); dağıtım performansı değildir. Doğrulama eşiğiyle elde edilen sonuçlar `results/phys/summary.csv` dosyasında mevcuttur.
+- **Hava hızı sensörü:** 34/47 uçuşta donmuş olduğu için çıkarıldı; dolayısıyla motor arızasının en doğrudan fiziksel belirtisi kullanılamadı. Sağlıklı hava hızı sensörüne sahip sistemlerde motor arızası daha erken yakalanabilir.
 
-## Kaynakça
+## Kaynakça ve lisans
+
+- **ALFA veri seti:** CMU AirLab, [CC0 (Public Domain)](https://kilthub.cmu.edu/articles/dataset/ALFA_A_Dataset_for_UAV_Fault_and_Anomaly_Detection/12707963) lisansı [45].
+- **Üçüncü taraf modeller:** `TranAD`, `GDN`, `mtad-gat-pytorch`, `Bi-VQRAE` ve `usad` kendi depolarının lisanslarına tabidir ve `scripts/setup_repos.sh` ile indirilir (bu repoya kopyalanmaz).
 
 Kaynak 1–45 künyeleri DOI kaydından (Crossref) veya yayıncı sayfasından kontrol edildi; tam metinler okunmadı. 46 numaralı kaynak DOI ile kontrol edilmedi.
 

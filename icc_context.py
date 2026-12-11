@@ -1,10 +1,14 @@
 """Bağlam sinyali seçimini otomatik ölçütle doğrular: ICC(1) = uçuşlar-arası varyans / toplam varyans
 (Shrout & Fleiss 1979). Yalnızca normal (arıza öncesi, kırpılmış) veriler kullanılır."""
+import os
+
 import numpy as np
 import pandas as pd
 
 import bench
 from alfa_loader import build_cache
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 fl = build_cache()
 parts = []
@@ -28,7 +32,9 @@ for c in cols:
     rows.append((c, icc, manual))
 df = pd.DataFrame(rows, columns=["col", "icc", "manual_context"]).sort_values("icc", ascending=False)
 df = df[~df.col.duplicated()]
-df.to_csv("results/icc_context.csv", index=False)
+out_dir = os.path.join(HERE, "results")
+os.makedirs(out_dir, exist_ok=True)
+df.to_csv(os.path.join(out_dir, "icc_context.csv"), index=False)
 for th in [0.5, 0.6, 0.7]:
     auto = df.icc > th
     agree = (auto == df.manual_context).mean()
